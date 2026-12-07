@@ -68,7 +68,7 @@ let D=null,tab='g';
 try{D=JSON.parse(localStorage.getItem('ce3x'))}catch(e){}
 if(!D||!D.v||!D.v.length)D={v:[nv()],c:0};
 const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en'].forEach(k=>v[k]=v[k]||{});return v};
-const msg=t=>{$('#msg').textContent=t;if(t)setTimeout(()=>$('#msg').textContent='',8000)};
+const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.style.borderColor=m.style.color=ok?'var(--ac)':'var(--dg)';if(t)setTimeout(()=>{if(m.textContent==t)m.textContent=''},ok?6000:9000)};
 const save=()=>{try{localStorage.setItem('ce3x',JSON.stringify(D));return 1}catch(e){msg('No hay espacio para guardar: borra fotos o visitas antiguas.');return 0}};
 const lab=(v,i)=>v.g.nom||v.g.dir||'Visita '+(i+1);
 function fld(f,v,p){const[k,l,t,o]=f;let h;
@@ -104,7 +104,7 @@ function R(){
  $('#sel').innerHTML=D.v.map((v,i)=>`<option value="${i}"${i==D.c?' selected':''}>${esc(lab(v,i))}</option>`).join('');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
  const v=cur();let h='';
- if(tab=='g')h=card('Datos generales',F.g.map(f=>fld(f,v.g[f[0]],'g.'+f[0])).join(''))+card('Propietario y encargo',F.en.map(f=>fld(f,v.en[f[0]],'en.'+f[0])).join(''));
+ if(tab=='g')h=`<section><h2>Buscar en Catastro</h2><p class="sm">Escribe la dirección con municipio y provincia, o la referencia catastral. Rellena las casillas vacías de Datos generales${dbx().rt?' y sube la visita a Dropbox':''}.</p><input id="cqi" placeholder="Av. Canal 142 1º 3ª, El Prat de Llobregat, Barcelona" value="${esc(v.g.ref||[v.g.dir,v.g.mun,v.g.prov].filter(Boolean).join(', '))}" autocomplete="off"><button class="b p add" style="border-style:solid;margin-top:10px;margin-bottom:0" data-a="cat">Buscar en Catastro</button><div id="cqr"></div></section>`+card('Datos generales',F.g.map(f=>fld(f,v.g[f[0]],'g.'+f[0])).join(''))+card('Propietario y encargo',F.en.map(f=>fld(f,v.en[f[0]],'en.'+f[0])).join(''));
  else if(tab=='cr'||tab=='hu')h=list(tab,v);
  else if(tab=='eq')h=EQ.map(([k,t])=>card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
  else if(tab=='es')h=card('Datos de la vivienda',F.cd.map(f=>fld(f,v.cd[f[0]],'cd.'+f[0])).join(''))+list('es',v)+totalEs(v);
@@ -160,7 +160,7 @@ async function dbxUp(v,b){if(navigator.onLine===false){msg('Sin conexión. Súbe
  const base=dbxDir()+'/'+fname(v),fs=pf.slice();b.disabled=true;let k=0;
  const up=async(f,t)=>fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/octet-stream','Dropbox-API-Arg':hj({path:base+'/'+f.name,mode:'overwrite',mute:true})},body:f});
  try{let t=await dbxTok();for(const f of fs){b.textContent=`Subiendo ${++k} de ${fs.length}…`;let r=await up(f,t);if(r.status==401){t=await dbxTok(1);r=await up(f,t)}if(!r.ok){const e=await r.text().catch(()=>'');throw Error(/insufficient|scope/.test(e)?'la app de Dropbox no tiene el permiso files.content.write':e.slice(0,140)||('error '+r.status))}}
-  b.textContent='✓ Subido a Dropbox';setTimeout(()=>{b.disabled=false;b.textContent='Subir a Dropbox'},3000)}
+  b.textContent='✓ Subido a Dropbox';if(!b.tagName)msg('✓ Subido a Dropbox: '+base,1);setTimeout(()=>{b.disabled=false;b.textContent='Subir a Dropbox'},3000)}
  catch(e){msg('No se pudo subir a Dropbox: '+e.message);b.disabled=false;b.textContent='Subir a Dropbox'}}
 const dbCard=v=>{const c=dbx();
  if(c.rt)return `<section><h2>Subir a Dropbox</h2><p class="sm">Carpeta: <b>${esc(dbxDir()+'/'+fname(v))}</b></p><p class="sm">Se suben directamente el resumen, los datos, el croquis y las fotos de amianto. Si la carpeta no existe, Dropbox la crea; si ya existe, se actualizan los archivos.</p><button id="shb" class="b p add" style="border-style:solid" data-a="dbx" disabled>Preparando archivos…</button><label>Carpeta principal en Dropbox<input data-dbx="dir" value="${esc(c.dir||DBD)}" autocomplete="off"></label><button class="b add" style="border-style:solid;margin-top:12px" data-a="dbo">Otras opciones de compartir</button><button class="b d add" style="border-style:solid" data-a="dbd" data-l="Desconectar Dropbox">Desconectar Dropbox</button></section>`;
@@ -201,6 +201,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='dbl'){const h=$('#dba')&&$('#dba').href;if(!h){msg('Espera un segundo y vuelve a pulsar.');return}try{navigator.clipboard.writeText(h).then(()=>{b.textContent='Enlace copiado'},()=>msg(h))}catch(x){msg(h)}return}
  else if(a=='dbk'){const c=$('#dbc').value;if(!c.trim()){msg('Pega el código que te ha dado Dropbox.');return}b.disabled=true;b.textContent='Conectando…';dbxCode(c).then(()=>R()).catch(x=>{msg('No se pudo conectar: '+x.message);b.disabled=false;b.textContent='Conectar'});return}
  else if(a=='dbd'){dbxSet({rt:'',at:'',exp:0})}
+ else if(a=='cat'){const q=$('#cqi').value;if(!q.trim()){msg('Escribe la dirección o la referencia catastral.');return}catRun(b,q);return}
+ else if(a=='catc'){const rc=$('#cqs').value;b.disabled=true;b.textContent='Consultando…';catRC(rc).then(r=>r.choices?msg('Catastro: elige otro inmueble.'):catDone(r)).catch(x=>{msg('Catastro: '+x.message);b.disabled=false;b.textContent='Usar este inmueble'});return}
  else if(a=='dbt'){const p=$('#dbp').value;if(!p){msg('Escribe la contraseña del equipo.');return}b.disabled=true;b.textContent='Activando…';dbxTeam(p).then(()=>R()).catch(x=>{msg('No se pudo activar: '+x.message);b.disabled=false;b.textContent='Activar'});return}
  else if(a=='dbo'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}if(!navigator.share){try{navigator.clipboard.writeText(sum(v)).catch(()=>{})}catch(x){}msg('Aquí no está disponible compartir'+(window.top!==window?' (la página está dentro de otra app)':'')+'. He copiado el resumen: pégalo en una nota o en Dropbox.');return}const ok=navigator.canShare&&navigator.canShare({files:pf}),fs=ok?pf:pf.filter(f=>navigator.canShare&&navigator.canShare({files:[f]}));if(!fs.length){msg('Chrome no permite compartir archivos desde esta página.');return}navigator.share({files:fs,title:fname(v)}).then(()=>{if(fs.length<pf.length)msg('Se enviaron '+fs.length+' de '+pf.length+' archivos.')}).catch(x=>{if(!x||x.name!='AbortError')msg('No se pudo compartir ('+(x&&x.name)+').')});return}
  else if(a=='ds')dr={pts:[],snap:.25,nom:'Salón',len:''};
@@ -239,6 +241,7 @@ function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'
  else if(tab=='am'){fl('ah');fl('am','am')}
  else if(tab=='eq'){F[vgrp].forEach(f=>[...labAl(f[1]),...(SYN[vgrp+'.'+f[0]]||[])].forEach(a=>A.push({a,t:'f',pre:vgrp,f})));Object.entries(GRP).forEach(([g,ws])=>ws.forEach(a=>A.push({a,t:'g',g})))}
  if(NEWN[tab])NEWN[tab].forEach(n=>['nuevo','nueva','otro','otra','anadir','anade','agregar'].forEach(w=>A.push({a:w+' '+n,t:'n',n})));
+ if(tab=='g')['buscar en catastro','buscar en el catastro','consultar catastro','consultar el catastro'].forEach(a=>A.push({a,t:'c'}));
  Object.entries(TABN).forEach(([n,t])=>['pestana ','ir a ','ve a ','vamos a '].forEach(w=>A.push({a:w+n,t:'t',tab:t})));
  return A.sort((x,y)=>y.a.length-x.a.length)}
 function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L]))return {i,e:i+L,x}}}return null}
@@ -262,15 +265,16 @@ function vSet(x,val){const v=cur(),f=x.f;let o,pa;
  let r;if(f[2]=='n')r=vNum(val);else if(f[2]=='s')r=vOpt(x.list=='hu'&&f[0]=='cr'?crOpts(v,o.cr):f[3],val);else if(f[2]=='d')r=vDate(val);else r=val?val[0].toUpperCase()+val.slice(1):null;
  if(r==null||r==='')return {err:f[1]};o[f[0]]=r;
  if(x.pre=='cr'&&(f[0]=='lg'||f[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0)o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);return {ok:f[1],pa}}
-function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,last=null,did=0;
+function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,last=null,did=0,vcat=0;
  while(pos<N.length){const A=vAliases(),m=vFind(N,pos,A);if(!m)break;const x=m.x;
   if(x.t=='t'){tab=x.tab;did=1;pos=m.e;R();continue}
   if(x.t=='g'){vgrp=x.g;pos=m.e;continue}
+  if(x.t=='c'){vcat=1;did=1;ok.push('Buscar en Catastro');pos=m.e;continue}
   if(x.t=='n'){const v=cur(),it={};v[tab].push(it);did=1;const fk={cr:'tipo',hu:'tipo',es:'nom',am:'elem'}[tab],fd=F[tab].find(f=>f[0]==fk),op=vOpt(fd[3],x.n);if(op&&x.n!='hueco'&&x.n!='elemento'&&x.n!='estancia'&&x.n!='habitacion')it[fk]=op;ok.push('Añadido '+NM[tab].toLowerCase());pos=m.e;continue}
   const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,val=vClean(O.slice(m.e,end).join(''));
   if(val){const r=vSet(x,val);if(r.ok){ok.push(r.ok);last=r.pa;did=1}else bad.push(r.err)}
   pos=end}
- if(did){save();const y=scrollY;R();scrollTo(0,y);if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}}}
+ if(did){save();const y=scrollY;R();scrollTo(0,y);if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}}if(vcat)setTimeout(()=>{const cb=document.querySelector('[data-a=cat]');if(cb)cb.click()},150)}
  vInfo((ok.length?'✓ '+ok.join(', '):'')+(bad.length?(ok.length?' · ':'')+'No entendí el valor de: '+bad.join(', '):'')+(!ok.length&&!bad.length?'No he reconocido ninguna casilla en: «'+text.trim()+'»':''))}
 let rec=null,von=false;
 const vInfo=t=>{const b=$('#vb');b.querySelector('i').textContent=t};
@@ -284,6 +288,71 @@ function vToggle(){if(von){von=false;try{rec.stop()}catch(e){}$('#mic').classLis
  von=true;$('#mic').classList.add('on');$('#vb').hidden=false;$('#vb').querySelector('b').textContent='';
  vInfo(tab=='eq'?'Di el grupo y luego las casillas: «calefacción, equipo caldera de condensación, potencia 24». Grupo actual: '+EQ.find(e=>e[0]==vgrp)[1]:'Di la casilla y su valor: «dirección calle Mayor 5, año de construcción 1975». «Nueva ventana» añade otro. «Ir a huecos» cambia de pestaña.')}
 document.addEventListener('click',e=>{if(e.target.closest('#mic'))vToggle()});
+// ---- Catastro (servicio público de datos no protegidos de la D.G. del Catastro) ----
+const CB='https://ovc.catastro.meh.es/OVCServWeb/OVCWcfCallejero/COVCCallejero.svc/json/';
+const cUp=s=>String(s||'').toUpperCase().replace(/[ÁÀÂÄ]/g,'A').replace(/[ÉÈÊË]/g,'E').replace(/[ÍÌÎÏ]/g,'I').replace(/[ÓÒÔÖ]/g,'O').replace(/[ÚÙÛÜ]/g,'U').replace(/[·.]/g,' ').replace(/\s+/g,' ').trim();
+const cTit=s=>String(s||'').toLowerCase().replace(/(^|[\s'(-])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Del|La|Las|Los|El|I|D'|L')\b/g,w=>w.toLowerCase()).replace(/^./,c=>c.toUpperCase());
+const cErr=j=>{const r=Object.values(j)[0]||{},l=r.lerr;const e=Array.isArray(l)?l[0]:l&&(Array.isArray(l.err)?l.err[0]:l.err);return e?e.des:null};
+async function cq(m,p){let r;try{r=await fetch(CB+m+'?'+new URLSearchParams(p))}catch(e){throw Error('no hay conexión con el Catastro')}if(!r.ok)throw Error('el Catastro no responde ('+r.status+')');return r.json()}
+const TV={avinguda:'AV',avenida:'AV',av:'AV',avda:'AV',avgda:'AV',carrer:'CL',calle:'CL',c:'CL',cl:'CL',cr:'CL',placa:'PZ',plaza:'PZ',pl:'PZ',pza:'PZ',passeig:'PS',paseo:'PS',pg:'PS',pso:'PS',ronda:'RD',rambla:'RB',travessera:'TR',travessia:'TR',travesia:'TR',passatge:'PJ',pasaje:'PJ',cami:'CM',camino:'CM',carretera:'CR',ctra:'CR',urbanitzacio:'UR',urbanizacion:'UR',glorieta:'GL',via:'VIA'};
+const PW={bajo:['BJ','00','0','BX'],bajos:['BJ','00','0','BX'],baixos:['BJ','00','0','BX'],bj:['BJ','00','0'],atico:['AT'],atic:['AT'],at:['AT'],entresuelo:['EN'],entresol:['EN'],en:['EN'],principal:['PR'],pral:['PR'],pr:['PR'],sobreatico:['SA'],sotano:['-1','ST','SS']};
+function cParse(t){const ps=t.split(/[,(]/).map(s=>s.replace(/\)/g,'').trim()).filter(Boolean),a=nz(ps[0]).replace(/\bn[º°o]\.?\s*(?=\d)/,'').replace(/[º°ª]/g,' ');
+ const m=a.match(/^(.*?[a-zñ'].*?)\s+(\d+)\s*(.*)$/);if(!m)return {name:a.trim(),mun:ps[1]||'',prov:ps[2]||''};
+ let rest=m[3],es='';const e=rest.match(/\besc(?:alera)?\.?\s*([a-z0-9])\b/);if(e){es=e[1];rest=rest.replace(e[0],' ')}
+ const tk=(rest.match(/[a-zñ]+|\d+/g)||[]).filter(w=>!/^(o|a|pl|planta|pis|piso|pt|puerta|porta|y|n)$/.test(w));
+ return {name:m[1].trim(),num:m[2],es,pl:tk[0]||'',pu:tk[1]||'',mun:ps[1]||'',prov:ps[2]||''}}
+const cN=x=>String(x??'').toUpperCase().replace(/^0+(?=.)/,'');
+const cEq=(want,got)=>{if(!want)return true;const w=nz(want);return (PW[w]||[cN(w)]).map(cN).includes(cN(got))};
+const cRC=rc=>rc.pc1+rc.pc2+rc.car+rc.cc1+rc.cc2;
+const cLab=x=>{const l=x.dt.locs?.lous?.lourb||{},i=l.loint||{},d=x.debi||{};return `Esc ${i.es||'-'} · Planta ${i.pt||'-'} · Puerta ${i.pu||'-'} · ${d.luso||''} ${d.sfc?d.sfc+' m²':''}`};
+async function catBuscar(q){q=q.trim();const rc=q.replace(/\s/g,'').toUpperCase();
+ if(/^[0-9A-Z]{20}$/.test(rc)&&/\d{4}/.test(rc))return catRC(rc);
+ if(/^[0-9A-Z]{14}$/.test(rc)&&/\d{4}/.test(rc)){const j=await cq('Consulta_DNPRC',{RefCat:rc});const er=cErr(j);if(er)throw Error(er);return cList(j.consulta_dnprcResult)}
+ const p=cParse(q),g=cur().g;let lp='';try{lp=localStorage.getItem('ce3x-prov')||''}catch(e){}
+ const prov=cUp(p.prov||g.prov||lp),mun0=cUp(p.mun||g.mun);
+ if(!mun0)throw Error('escribe el municipio después de una coma, por ejemplo: «Av. Canal 142 1º 3ª, El Prat de Llobregat, Barcelona»');
+ if(!prov)throw Error('escribe también la provincia, por ejemplo: «…, El Prat de Llobregat, Barcelona»');
+ if(!p.num)throw Error('falta el número de la calle');
+ let mj=await cq('ObtenerMunicipios',{Provincia:prov,Municipio:mun0}),ml=mj.consulta_municipieroResult?.municipiero?.muni||[];
+ if(!ml.length){const w=mun0.split(' ').sort((a,b)=>b.length-a.length)[0];mj=await cq('ObtenerMunicipios',{Provincia:prov,Municipio:w});ml=mj.consulta_municipieroResult?.municipiero?.muni||[]}
+ if(!ml.length)throw Error(cErr(mj)||'no encuentro el municipio «'+mun0+'» en '+prov);
+ const mun=(ml.find(x=>x.nm==mun0)||ml.find(x=>x.nm.includes(mun0))||ml[0]).nm;
+ const ws=p.name.split(/\s+/);let tv='';if(TV[ws[0].replace(/[.\/]/g,'')]!==undefined&&ws.length>1){tv=TV[ws[0].replace(/[.\/]/g,'')];ws.shift()}
+ while(ws.length>1&&/^(de|del|la|les|el|els|d'|l'|dels)$/.test(ws[0]))ws.shift();
+ let name=cUp(ws.join(' ').replace(/^(d'|l')/,''));
+ const via=async n=>{const j=await cq('ObtenerCallejero',{Provincia:prov,Municipio:mun,TipoVia:'',NomVia:n});return j.consulta_callejeroResult?.callejero?.calle||[]};
+ let cl=await via(name);if(!cl.length){const w=name.split(' ').sort((a,b)=>b.length-a.length)[0];if(w&&w!=name)cl=await via(w)}
+ if(!cl.length)throw Error('no encuentro la calle «'+name+'» en '+mun);
+ const cn=x=>cUp(x.dir.nv.replace(/,\s*(D'|L'|DE|DEL|LA|LES|EL|ELS|DELS)$/,''));
+ const st=cl.find(x=>cn(x)==name&&(!tv||x.dir.tv==tv))||cl.find(x=>cn(x)==name)||cl.find(x=>tv&&x.dir.tv==tv)||cl[0];
+ try{localStorage.setItem('ce3x-prov',prov)}catch(e){}
+ const j=await cq('Consulta_DNPLOC',{Provincia:prov,Municipio:mun,Sigla:st.dir.tv,Calle:st.dir.nv,Numero:p.num,Bloque:'',Escalera:'',Planta:'',Puerta:''});
+ const er=cErr(j);if(er)throw Error(er+' ('+st.dir.tv+' '+st.dir.nv+' '+p.num+', '+mun+')');
+ const r=j.consulta_dnplocResult;if(r.bico)return catRC(cRC(r.bico.bi.idbi.rc));
+ const L=r.lrcdnp?.rcdnp||[],hit=L.filter(x=>{const i=x.dt.locs?.lous?.lourb?.loint||{};return cEq(p.pl,i.pt)&&cEq(p.pu,i.pu)&&(!p.es||cN(p.es)==cN(i.es))});
+ if(hit.length==1&&(p.pl||p.pu))return catRC(cRC(hit[0].rc));
+ return {choices:(hit.length?hit:L).map(x=>({rc:cRC(x.rc),label:cLab(x)})),dir:st.dir.tv+' '+st.dir.nv+' '+p.num}}
+function cList(r){if(r.bico)return catRC(cRC(r.bico.bi.idbi.rc));return {choices:(r.lrcdnp?.rcdnp||[]).map(x=>({rc:cRC(x.rc),label:cLab(x)}))}}
+async function catRC(rc){const j=await cq('Consulta_DNPRC',{RefCat:rc}),er=cErr(j);if(er)throw Error(er);const r=j.consulta_dnprcResult;if(!r.bico)return cList(r);return cFill(r.bico)}
+function cFill(b){const bi=b.bi,d=bi.debi||{},dt=bi.dt||{},rc=cRC(bi.idbi.rc),v=cur(),g=v.g,done=[],set=(k,x,l)=>{if(x&&!String(g[k]||'').trim()){g[k]=String(x);done.push(l)}};
+ if(g.ref!==rc){g.ref=rc;done.push('Referencia catastral')}
+ set('dir',(bi.ldt||'').replace(/\s+\d{5}\s.*$/,'').replace(/\s+/g,' ').trim(),'Dirección');
+ set('mun',cTit(dt.nm),'Municipio');set('prov',cTit(dt.np),'Provincia');set('anio',d.ant,'Año');
+ const lc=b.lcons||[],tip=lc.map(c=>c.dvcons?.dtip||'').join(' '),uso=d.luso||'',dh=/division horizontal/i.test(b.finca?.ltp||'');
+ set('tipo',/residencial/i.test(uso)?(/unifamiliar/i.test(tip)||(!dh&&!/colectiva/i.test(tip))?'Vivienda unifamiliar':'Vivienda en bloque'):/comercial/i.test(uso)?'Local comercial':uso?'Edificio terciario':'','Tipo de edificio');
+ const priv=lc.filter(c=>!/comun/i.test(c.lcd||'')).reduce((a,c)=>a+n(c.dfcons?.stl),0);
+ set('sup',priv||d.sfc,'Superficie');
+ const info=`Catastro: uso ${uso||'-'}, superficie construida ${d.sfc||'-'} m²${priv?' (sin elementos comunes '+priv+' m²)':''}, participación ${(d.cpt||'-').replace(/,?0+$/,'')} %, año ${d.ant||'-'}. La superficie del Catastro es construida, no útil: compruébala en la visita.`;
+ if(!/Catastro:/.test(g.obs||'')){g.obs=(g.obs?g.obs+'\n':'')+info;done.push('Observaciones')}
+ save();return {done,rc}}
+async function catRun(b,q){b.disabled=true;const t0=b.textContent;b.textContent='Consultando Catastro…';$('#cqr').innerHTML='';
+ try{const r=await catBuscar(q);
+  if(r.choices){if(!r.choices.length)throw Error('no hay inmuebles en esa dirección');
+   $('#cqr').innerHTML=`<p class="sm" style="margin-top:10px">${r.dir?esc(r.dir)+': ':''}hay ${r.choices.length} inmuebles. Elige el tuyo:</p><select id="cqs">${r.choices.map(c=>`<option value="${c.rc}">${esc(c.label)}</option>`).join('')}</select><button class="b p add" style="border-style:solid;margin-top:10px" data-a="catc">Usar este inmueble</button>`;return}
+  catDone(r)}
+ catch(e){msg('Catastro: '+e.message)}finally{b.disabled=false;b.textContent=t0}}
+function catDone(r){const y=scrollY;R();scrollTo(0,y);msg('✓ Datos del Catastro: '+(r.done.length?r.done.join(', '):'nada nuevo (las casillas ya tenían datos)')+'. Revisa y completa el resto en la visita.',1);
+ if(dbx().rt&&navigator.onLine!==false){const v=cur();prep(v);setTimeout(()=>dbxUp(v,{}),800)}}
 R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
