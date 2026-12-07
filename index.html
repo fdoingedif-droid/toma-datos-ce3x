@@ -109,7 +109,7 @@ function R(){
  else if(tab=='cq')h=croquis(v);
  else if(tab=='db')h=dbCard(v);
  else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join(''))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
- else h=`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el croquis no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section><section><h2>Guardar en Dropbox</h2><p class="sm">Carpeta: <b>${esc(fname(v))}</b></p><p class="sm">Al compartir, elige Dropbox, pulsa Elegir carpeta, crea una carpeta nueva y pega este nombre. Se envían juntos el resumen, los datos, el croquis y las fotos de amianto.</p><button class="b add" style="border-style:solid" data-a="cpn">Copiar nombre de carpeta</button><button id="shb" class="b p add" data-a="dbx" disabled>Preparando archivos…</button></section>`;
+ else h=`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el croquis no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
  $('#m').innerHTML=h;if(tab=='rs'||tab=='db')prep(v);window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
  const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}save()});
@@ -130,12 +130,39 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  for(const f of e.target.files){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);it.fo.push(c.toDataURL('image/jpeg',.6));if(!save()){it.fo.pop();break}}catch(x){msg('No se pudo leer la foto.')}}
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
-const dbCard=v=>`<section><h2>Compartir carpeta en Dropbox</h2><p class="sm">Carpeta: <b>${esc(fname(v))}</b></p><p class="sm">Se enviarán el resumen, los datos, el croquis y las fotos de amianto. Al pulsar el botón se copia el nombre de la carpeta: elige Dropbox, pulsa Elegir carpeta, crea una carpeta nueva y pega el nombre.</p><button id="shb" class="b p add" data-a="dbx" disabled>Preparando archivos…</button><button class="b add" style="border-style:solid" data-a="cpn">Copiar nombre de carpeta</button></section>`;
+// --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
+const DBX_KEY='',DK='ce3x-dbx',DBD='/Visitas CE3X';
+const dbx=()=>{let o={};try{o=JSON.parse(localStorage.getItem(DK))||{}}catch(e){}if(!o.key)o.key=DBX_KEY;return o};
+const dbxSet=o=>{try{localStorage.setItem(DK,JSON.stringify({...dbx(),...o}))}catch(e){}};
+const dbxDir=()=>'/'+((dbx().dir||DBD).replace(/^\/+|\/+$/g,'')||'Visitas CE3X');
+const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const hj=o=>JSON.stringify(o).replace(/[\u007f-￿]/g,c=>'\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4));
+const tokSave=j=>dbxSet({at:j.access_token,exp:Date.now()+((j.expires_in||14400)-60)*1000});
+async function dbxAuth(){const c=dbx();if(!c.key){msg('Escribe primero la App key de Dropbox.');return}
+ const w=window.open('','_blank');const r=new Uint8Array(32);crypto.getRandomValues(r);const ver=b64u(r),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));dbxSet({ver});
+ const u='https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:c.key,response_type:'code',code_challenge:ch,code_challenge_method:'S256',token_access_type:'offline'});
+ if(w)w.location.href=u;else location.href=u}
+async function dbxCode(code){const c=dbx();if(!c.ver)throw Error('pulsa antes el paso 2');
+ const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({code:code.trim(),grant_type:'authorization_code',code_verifier:c.ver,client_id:c.key})});
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.refresh_token)throw Error(j.error_description||j.error||'código no válido o caducado');dbxSet({rt:j.refresh_token,ver:''});tokSave(j)}
+async function dbxTok(f){const c=dbx();if(!f&&c.at&&c.exp>Date.now())return c.at;
+ const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt,client_id:c.key})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.error||'vuelve a conectar Dropbox');tokSave(j);return j.access_token}
+async function dbxUp(v,b){if(navigator.onLine===false){msg('Sin conexión. Súbelo cuando tengas internet; los datos siguen guardados en el móvil.');return}
+ const base=dbxDir()+'/'+fname(v),fs=pf.slice();b.disabled=true;let k=0;
+ const up=async(f,t)=>fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/octet-stream','Dropbox-API-Arg':hj({path:base+'/'+f.name,mode:'overwrite',mute:true})},body:f});
+ try{let t=await dbxTok();for(const f of fs){b.textContent=`Subiendo ${++k} de ${fs.length}…`;let r=await up(f,t);if(r.status==401){t=await dbxTok(1);r=await up(f,t)}if(!r.ok){const e=await r.text().catch(()=>'');throw Error(/insufficient|scope/.test(e)?'la app de Dropbox no tiene el permiso files.content.write':e.slice(0,140)||('error '+r.status))}}
+  b.textContent='✓ Subido a Dropbox';setTimeout(()=>{b.disabled=false;b.textContent='Subir a Dropbox'},3000)}
+ catch(e){msg('No se pudo subir a Dropbox: '+e.message);b.disabled=false;b.textContent='Subir a Dropbox'}}
+const dbCard=v=>{const c=dbx();
+ if(c.rt)return `<section><h2>Subir a Dropbox</h2><p class="sm">Carpeta: <b>${esc(dbxDir()+'/'+fname(v))}</b></p><p class="sm">Se suben directamente el resumen, los datos, el croquis y las fotos de amianto. Si la carpeta no existe, Dropbox la crea; si ya existe, se actualizan los archivos.</p><button id="shb" class="b p add" style="border-style:solid" data-a="dbx" disabled>Preparando archivos…</button><label>Carpeta principal en Dropbox<input data-dbx="dir" value="${esc(c.dir||DBD)}" autocomplete="off"></label><button class="b add" style="border-style:solid;margin-top:12px" data-a="dbo">Otras opciones de compartir</button><button class="b d add" style="border-style:solid" data-a="dbd" data-l="Desconectar Dropbox">Desconectar Dropbox</button></section>`;
+ return `<section><h2>Conectar Dropbox</h2><p class="sm">Solo hay que hacerlo una vez en cada móvil u ordenador. Después, un botón sube todo a Dropbox directamente.</p>${DBX_KEY?'':`<label>1. App key de Dropbox<input data-dbx="key" value="${esc(c.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}<button class="b p add" style="border-style:solid;margin-top:12px" data-a="dba">${DBX_KEY?'1':'2'}. Abrir Dropbox y pulsar Permitir</button><label>${DBX_KEY?'2':'3'}. Copia el código que muestra Dropbox y pégalo aquí<input id="dbc" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="b p add" style="border-style:solid;margin-top:12px" data-a="dbk">${DBX_KEY?'3':'4'}. Conectar</button><button class="b add" style="border-style:solid" data-a="dbo">Compartir sin conectar (otras apps)</button></section>`};
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.dbx;if(k)dbxSet({[k]:e.target.value.trim()})});
 let pf=[];
 const d2b=u=>{const[a,b]=u.split(','),s=atob(b),u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i);return new Blob([u8],{type:/:(.*?);/.exec(a)[1]})};
 function prep(v){const fn=fname(v);pf=[new File([sum(v)],fn+' - resumen.txt',{type:'text/plain'}),new File([JSON.stringify(v)],fn+' - datos.txt',{type:'text/plain'})];
  v.am.forEach((a,i)=>(a.fo||[]).forEach((u,j)=>pf.push(new File([d2b(u)],`${fn} - amianto ${i+1}-${j+1}.jpg`,{type:'image/jpeg'}))));
- const fin=()=>{const b=$('#shb');if(b){b.disabled=false;b.textContent='Compartir a Dropbox'}};
+ const fin=()=>{const b=$('#shb');if(b){b.disabled=false;b.textContent='Subir a Dropbox'}};
  if(!v.es.length)return fin();
  const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.toBlob(bl=>{pf.push(new File([bl],fn+' - croquis.png',{type:'image/png'}));fin()})};im.onerror=fin;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(plan(v,1))}
 let dr=null;
@@ -162,7 +189,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='dl')v[k].splice(i,1);
  else if(a=='fd')v.am[i].fo.splice(+b.dataset.j,1);
  else if(a=='cpn'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar nombre de carpeta',1500);return}
- else if(a=='dbx'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}if(!navigator.share){try{navigator.clipboard.writeText(sum(v)).catch(()=>{})}catch(x){}msg('Aquí no está disponible compartir'+(window.top!==window?' (la página está dentro de otra app)':'')+'. He copiado el resumen: pégalo en una nota o en Dropbox.');return}const ok=navigator.canShare&&navigator.canShare({files:pf}),fs=ok?pf:pf.filter(f=>navigator.canShare&&navigator.canShare({files:[f]}));if(!fs.length){msg('Chrome no permite compartir archivos desde esta página.');return}navigator.share({files:fs,title:fname(v)}).then(()=>{if(fs.length<pf.length)msg('Se enviaron '+fs.length+' de '+pf.length+' archivos.')}).catch(x=>{if(!x||x.name!='AbortError')msg('No se pudo compartir ('+(x&&x.name)+').')});return}
+ else if(a=='dbx'){dbxUp(v,b);return}
+ else if(a=='dba'){dbxAuth().catch(x=>msg('No se pudo abrir Dropbox: '+x.message));return}
+ else if(a=='dbk'){const c=$('#dbc').value;if(!c.trim()){msg('Pega el código que te ha dado Dropbox.');return}b.disabled=true;b.textContent='Conectando…';dbxCode(c).then(()=>R()).catch(x=>{msg('No se pudo conectar: '+x.message);b.disabled=false;b.textContent='Conectar'});return}
+ else if(a=='dbd'){dbxSet({rt:'',at:'',exp:0})}
+ else if(a=='dbo'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}if(!navigator.share){try{navigator.clipboard.writeText(sum(v)).catch(()=>{})}catch(x){}msg('Aquí no está disponible compartir'+(window.top!==window?' (la página está dentro de otra app)':'')+'. He copiado el resumen: pégalo en una nota o en Dropbox.');return}const ok=navigator.canShare&&navigator.canShare({files:pf}),fs=ok?pf:pf.filter(f=>navigator.canShare&&navigator.canShare({files:[f]}));if(!fs.length){msg('Chrome no permite compartir archivos desde esta página.');return}navigator.share({files:fs,title:fname(v)}).then(()=>{if(fs.length<pf.length)msg('Se enviaron '+fs.length+' de '+pf.length+' archivos.')}).catch(x=>{if(!x||x.name!='AbortError')msg('No se pudo compartir ('+(x&&x.name)+').')});return}
  else if(a=='ds')dr={pts:[],snap:.25,nom:'Salón',len:''};
  else if(a=='du')dr.pts.pop();
  else if(a=='dx')dr=null;

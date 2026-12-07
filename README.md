@@ -12,6 +12,17 @@ Abre: **https://fdoingedif-droid.github.io/toma-datos-ce3x/**
 
 Funciona sin conexión una vez abierta por primera vez. Los datos se guardan solo en el propio dispositivo (no se suben a ningún servidor); para pasarlos a otro sitio usa *Resumen* o *Dropbox*.
 
+## Dropbox (subida directa)
+
+La pestaña *Dropbox* sube el resumen, los datos, el croquis y las fotos a `/Visitas CE3X/<dirección>/` sin pasar por el menú de compartir. Antes hay que crear una app propia de Dropbox (gratis, una sola vez):
+
+1. Entra en https://www.dropbox.com/developers/apps → **Create app** → *Scoped access* → *Full Dropbox* → ponle un nombre.
+2. En la pestaña **Permissions**, marca `files.content.write` y pulsa **Submit**.
+3. En **Settings**, copia la **App key**.
+4. En la app: pestaña Dropbox → pega la App key → *Abrir Dropbox y pulsar Permitir* → copia el código → pégalo → *Conectar*.
+
+Si la App key se escribe en la constante `DBX_KEY` de `index.html`, no hará falta pegarla en cada dispositivo.
+
 ## Pestañas
 
 General · Envolvente · Huecos · Equipos · Estancias · Croquis · Amianto · Resumen · Dropbox
