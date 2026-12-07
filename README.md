@@ -1,0 +1,30 @@
+# Toma de datos CE3X
+
+App web para tomar datos en visitas a viviendas y locales y pasarlos después al programa CE3X (certificación energética). Incluye también cédula de habitabilidad por estancias, croquis con cotas y superficies, amianto con fotos y datos del encargo.
+
+## Usar la app
+
+Abre: **https://fdoingedif-droid.github.io/toma-datos-ce3x/**
+
+- **Móvil (Android, Chrome):** menú ⋮ → *Instalar aplicación* / *Añadir a pantalla de inicio*.
+- **iPhone (Safari):** botón Compartir → *Añadir a pantalla de inicio*.
+- **Ordenador (Chrome o Edge):** icono de instalar en la barra de direcciones.
+
+Funciona sin conexión una vez abierta por primera vez. Los datos se guardan solo en el propio dispositivo (no se suben a ningún servidor); para pasarlos a otro sitio usa *Resumen* o *Dropbox*.
+
+## Pestañas
+
+General · Envolvente · Huecos · Equipos · Estancias · Croquis · Amianto · Resumen · Dropbox
+
+## Publicar cambios
+
+1. Edita `index.html`.
+2. En `sw.js`, sube el número de `CACHE` (por ejemplo `ce3x-v2`) para que los dispositivos instalados reciban la nueva versión.
+3. Sube los cambios a la rama `main`; GitHub Pages publica automáticamente.
+
+## Archivos
+
+- `index.html` — la app completa
+- `manifest.webmanifest` — datos para instalarla
+- `sw.js` — funcionamiento sin conexión
+- `icon-192.png`, `icon-512.png` — iconos
