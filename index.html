@@ -135,7 +135,7 @@ const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
-const DBX_TEAM={s:'jA4/AtQSq+OqMAMeYTsuag==',i:'xqtu8bnvbdZodh55',c:'bHIYYhwYNawuM1iBH8aLRGBkaYs5w2/TCCC/UPiuShBnSYnqw7dDf0SQ1RW9AxIxaNUt7aU2Pr+kmhP0XERI738wlG/lRNHuxShS/ZEP1Pw='};
+const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
 const ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function dbxTeam(pw){const te=new TextEncoder(),km=await crypto.subtle.importKey('raw',te.encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']),
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub64(DBX_TEAM.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -155,7 +155,7 @@ async function dbxCode(code){const c=dbx();if(!c.ver)throw Error('pulsa antes el
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.refresh_token)throw Error(j.error_description||j.error||'código no válido o caducado');dbxSet({rt:j.refresh_token,ver:'',ch:''});tokSave(j)}
 async function dbxTok(f){const c=dbx();if(!f&&c.at&&c.exp>Date.now())return c.at;
  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt,client_id:c.key})});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.error||'vuelve a conectar Dropbox');tokSave(j);return j.access_token}
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(j.error=='invalid_grant'||r.status==400){dbxSet({rt:'',at:'',exp:0});setTimeout(R,50);throw Error('el acceso del equipo ha cambiado. Escribe la nueva contraseña del equipo en la pestaña Dropbox')}throw Error(j.error_description||j.error||'vuelve a conectar Dropbox')}tokSave(j);return j.access_token}
 async function dbxUp(v,b){if(navigator.onLine===false){msg('Sin conexión. Súbelo cuando tengas internet; los datos siguen guardados en el móvil.');return}
  const base=dbxDir()+'/'+fname(v),fs=pf.slice();b.disabled=true;let k=0;
  const up=async(f,t)=>fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/octet-stream','Dropbox-API-Arg':hj({path:base+'/'+f.name,mode:'overwrite',mute:true})},body:f});
