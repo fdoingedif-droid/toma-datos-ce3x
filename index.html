@@ -69,7 +69,7 @@ const nv=()=>({id:Date.now(),pt:{},g:{},cr:[],hu:[],es:[],am:[],cd:{},ah:{},en:{
 let D=null,tab='g';
 try{D=JSON.parse(localStorage.getItem('ce3x'))}catch(e){}
 if(!D||!D.v||!D.v.length)D={v:[nv()],c:0};
-const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt'].forEach(k=>v[k]=v[k]||{});return v};
+const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt'].forEach(k=>v[k]=v[k]||{});v.su=v.su||{emt:'E-M',ch:[{}],h:[{}],ot:[]};return v};
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.style.borderColor=m.style.color=ok?'var(--ac)':'var(--dg)';if(t)setTimeout(()=>{if(m.textContent==t)m.textContent=''},ok?6000:9000)};
 const save=()=>{try{localStorage.setItem('ce3x',JSON.stringify(D));return 1}catch(e){msg('No hay espacio para guardar: borra fotos o visitas antiguas.');return 0}};
 const lab=(v,i)=>v.g.nom||v.g.dir||'Visita '+(i+1);
@@ -82,6 +82,18 @@ function fld(f,v,p){const[k,l,t,o]=f;let h;
 const card=(t,b,x='')=>`<section><h2>${t}${x}</h2><div class="gr">${b}</div></section>`;
 const NM={cr:'Cerramiento',hu:'Hueco',es:'Estancia',am:'Elemento'},shoe=p=>Math.abs(p.reduce((a,q,i)=>{const r=p[(i+1)%p.length];return a+q[0]*r[1]-r[0]*q[1]},0))/2,
 sp=it=>it.pts?shoe(it.pts):n(it.an)*n(it.la);
+const suTot=s=>n(s.em)+n(s.c)+s.ch.reduce((a,x)=>a+n(x.m),0)+s.h.reduce((a,x)=>a+n(x.m),0)+s.ot.reduce((a,x)=>a+n(x.m),0);
+function suCard(v){const s=v.su,m2=(p,val)=>`<input style="flex:1;min-width:0" data-p="${p}" type="number" inputmode="decimal" step="any" placeholder="m²" value="${esc(val)}">`,
+ del=(k,i)=>`<button class="b d" style="flex:0 0 auto;padding:9px 12px" data-a="sud" data-k="${k}" data-i="${i}" data-l="✕">✕</button>`,
+ row=(lab,inp,dl='')=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">${lab?`<b style="flex:0 0 72px;font-size:15px">${lab}</b>`:''}${inp}${dl}</div>`,
+ grp=(t,body,k,bt)=>`<h3 style="font-size:15px;margin:14px 0 8px">${t}</h3>${body}${k?`<button class="b add" style="margin:0 0 4px;padding:7px" data-a="sua" data-k="${k}">+ Añadir ${bt}</button>`:''}`;
+ return `<section><h2>Superficies (cédula)</h2>`
+ +grp('E-M',row(`<select data-p="su.emt" style="padding:9px 4px;flex:0 0 96px;width:96px">${['E-M','E-M-C'].map(o=>`<option${o==s.emt?' selected':''}>${o}</option>`).join('')}</select>`,m2('su.em',s.em)))
+ +grp('C',row('C',m2('su.c',s.c)))
+ +grp('CH',s.ch.map((x,i)=>row('CH '+(i+1),m2(`su.ch.${i}.m`,x.m),s.ch.length>1?del('ch',i):'')).join(''),'ch','CH')
+ +grp('H',s.h.map((x,i)=>row('H '+(i+1),m2(`su.h.${i}.m`,x.m),s.h.length>1?del('h',i):'')).join(''),'h','H')
+ +grp('OTROS',s.ot.map((x,i)=>row('',`<input data-p="su.ot.${i}.d" placeholder="Descripción (terraza, lavadero…)" value="${esc(x.d)}" style="flex:2;min-width:0">`+m2(`su.ot.${i}.m`,x.m),del('ot',i))).join(''),'ot','otro')
+ +`<p class="sm" style="margin:12px 0 0;font-size:15px"><b>Total: <span id="sut">${suTot(s).toFixed(2)}</span> m²</b></p></section>`}
 const totalEs=v=>`<p class="sm">Superficie útil total: ${v.es.reduce((a,c)=>a+sp(c),0).toFixed(2)} m²</p>`;
 const crOpts=(v,c)=>{const o=v.cr.map((x,j)=>(j+1)+'. '+(x.nom||x.tipo||'Cerramiento')+(x.ori?' '+x.ori:''));if(c&&!o.includes(c))o.push(c);return o};
 function fotos(it,i){return `<div class="w"><div class="ph">${(it.fo||[]).map((s,j)=>`<div><img src="${s}" alt=""><button class="b d" data-a="fd" data-i="${i}" data-j="${j}" data-l="✕">✕</button></div>`).join('')}</div><label class="b" style="display:block;text-align:center;margin-top:8px;color:var(--ac);font-size:16px">+ Añadir foto<input type="file" accept="image/*" multiple hidden data-ph="${i}"></label></div>`}
@@ -98,6 +110,8 @@ function sum(v){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'').fi
  L.push('','HUECOS');v.hu.forEach((c,i)=>{L.push((i+1)+'. '+ln(F.hu,c)+' · Área total: '+ar(c).toFixed(2)+' m²');const o=c.ori||'?';ha[o]=(ha[o]||0)+ar(c)});
  v.cr.forEach(c=>{if(c.tipo=='Fachada'){const o=c.ori||'?';fa[o]=(fa[o]||0)+n(c.sup)}});
  EQ.forEach(([k,t])=>{const s=ln(F[k],v[k]);s&&L.push('',t.toUpperCase(),s)});
+ const su=v.su||{ch:[],h:[],ot:[]},sl=[];if(n(su.em))sl.push((su.emt||'E-M')+': '+su.em+' m²');if(n(su.c))sl.push('C: '+su.c+' m²');su.ch.forEach((x,i)=>n(x.m)&&sl.push('CH '+(i+1)+': '+x.m+' m²'));su.h.forEach((x,i)=>n(x.m)&&sl.push('H '+(i+1)+': '+x.m+' m²'));su.ot.forEach(x=>(n(x.m)||x.d)&&sl.push((x.d||'Otros')+': '+(x.m||0)+' m²'));
+ if(sl.length)L.push('','SUPERFICIES (CÉDULA)',...sl,'Total: '+suTot(su).toFixed(2)+' m²');
  if(v.es.length||Object.keys(v.cd).length){L.push('','CÉDULA DE HABITABILIDAD');F.cd.forEach(f=>v.cd[f[0]]&&L.push(f[1]+': '+v.cd[f[0]]));v.es.forEach((c,i)=>L.push((i+1)+'. '+ln(F.es,c)+' · Superficie: '+sp(c).toFixed(2)+' m²'));L.push('Superficie útil total: '+v.es.reduce((a,c)=>a+sp(c),0).toFixed(2)+' m²')}
  if(v.am.length||v.ah.hay){L.push('','AMIANTO');v.ah.hay&&L.push('Presencia general: '+v.ah.hay);v.ah.obs&&L.push(v.ah.obs);v.am.forEach((c,i)=>L.push((i+1)+'. '+ln(F.am,c)+' · Fotos: '+(c.fo||[]).length))}
  const os=[...new Set([...Object.keys(fa),...Object.keys(ha)])];
@@ -112,14 +126,14 @@ function R(){
  else if(tab=='cr')h=card('Puentes térmicos',F.pt.map(f=>fld(f,v.pt[f[0]],'pt.'+f[0])).join(''))+list('cr',v);
  else if(tab=='hu')h=list(tab,v);
  else if(tab=='eq')h=EQ.map(([k,t])=>card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
- else if(tab=='es')h=card('Datos de la vivienda',F.cd.map(f=>fld(f,v.cd[f[0]],'cd.'+f[0])).join(''))+list('es',v)+totalEs(v);
+ else if(tab=='es')h=card('Datos de la vivienda',F.cd.map(f=>fld(f,v.cd[f[0]],'cd.'+f[0])).join(''))+suCard(v)+list('es',v)+totalEs(v);
  else if(tab=='cq')h=croquis(v);
  else if(tab=='db')h=dbCard(v);
  else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join(''))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
  else h=`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el croquis no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
  $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink()}window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
- const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}save()});
+ const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}if(p.startsWith('su.')&&$('#sut'))$('#sut').textContent=suTot(cur().su).toFixed(2);save()});
 $('#sel').addEventListener('change',e=>{D.c=+e.target.value;save();R()});
 const pt=(s,e)=>{const q=s.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(s.getScreenCTM().inverse())};
 function plan(v,x){const S=40,es=v.es;let cx=0,cy=0,rh=0;
@@ -138,7 +152,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v12';
+const APPV='v13';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -210,6 +224,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='cat'){const q=$('#cqi').value;if(!q.trim()){msg('Escribe la dirección o la referencia catastral.');return}catRun(b,q);return}
  else if(a=='catc'){const rc=$('#cqs').value;b.disabled=true;b.textContent='Consultando…';catRC(rc).then(r=>r.choices?msg('Catastro: elige otro inmueble.'):catDone(r)).catch(x=>{msg('Catastro: '+x.message);b.disabled=false;b.textContent='Usar este inmueble'});return}
  else if(a=='eye'){const i=$('#dbp'),sh=i.type=='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁';b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');i.focus();return}
+ else if(a=='sua'||a=='sud'){if(a=='sua')v.su[k].push({});else v.su[k].splice(i,1);save();const y=scrollY;R();scrollTo(0,y);return}
  else if(a=='dbt'){const p=$('#dbp').value.trim();if(!p){msg('Escribe la contraseña del equipo.');return}b.disabled=true;b.textContent='Activando…';dbxTeam(p).then(()=>R()).catch(x=>{msg('No se pudo activar: '+x.message);b.disabled=false;b.textContent='Activar'});return}
  else if(a=='dbo'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}if(!navigator.share){try{navigator.clipboard.writeText(sum(v)).catch(()=>{})}catch(x){}msg('Aquí no está disponible compartir'+(window.top!==window?' (la página está dentro de otra app)':'')+'. He copiado el resumen: pégalo en una nota o en Dropbox.');return}const ok=navigator.canShare&&navigator.canShare({files:pf}),fs=ok?pf:pf.filter(f=>navigator.canShare&&navigator.canShare({files:[f]}));if(!fs.length){msg('Chrome no permite compartir archivos desde esta página.');return}navigator.share({files:fs,title:fname(v)}).then(()=>{if(fs.length<pf.length)msg('Se enviaron '+fs.length+' de '+pf.length+' archivos.')}).catch(x=>{if(!x||x.name!='AbortError')msg('No se pudo compartir ('+(x&&x.name)+').')});return}
  else if(a=='ds')dr={pts:[],snap:.25,nom:'Salón',len:''};
