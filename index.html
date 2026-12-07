@@ -32,16 +32,18 @@ label{font-size:13px;color:var(--mu);display:block}
 label input,label select,label textarea{margin-top:3px;font-size:16px;color:var(--tx)}
 .w{grid-column:1/-1}
 .add{width:100%;border-style:dashed;margin-bottom:12px;color:var(--ac);font-weight:600}
+.p.add{color:var(--on)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 nav button{flex:0 0 auto;border:0;background:none;padding:10px 12px;font-size:13px;color:var(--mu);border-radius:8px}
 nav button.on{color:var(--ac);font-weight:700;background:var(--bg)}
 .sm{font-size:14px;color:var(--mu);margin:0 0 10px}
 .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ph div{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px}.rm{touch-action:none;cursor:grab}button:disabled{opacity:.6}#msg:empty{display:none}
 #out{min-height:55vh;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+#mic{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:var(--on);font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}#mic.on{background:var(--dg);animation:pu 1.2s infinite}@keyframes pu{50%{transform:scale(1.08)}}#vb{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:6;background:var(--card);border:2px solid var(--ac);border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.2)}#vb b{display:block;min-height:1.2em}#vb i{display:block;color:var(--mu);font-style:normal;margin-top:4px}
 </style></head><body>
 <header><select id="sel"></select><button class="b p" data-a="nv">Nueva</button><button class="b d" data-a="dv" data-l="Borrar">Borrar</button></header>
 <div id="msg" style="position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--dg);color:var(--dg)"></div><main id="m"></main>
-<nav><button data-a="tab" data-t="g">General</button><button data-a="tab" data-t="cr">Envolvente</button><button data-a="tab" data-t="hu">Huecos</button><button data-a="tab" data-t="eq">Equipos</button><button data-a="tab" data-t="es">Estancias</button><button data-a="tab" data-t="cq">Croquis</button><button data-a="tab" data-t="am">Amianto</button><button data-a="tab" data-t="rs">Resumen</button><button data-a="tab" data-t="db">Dropbox</button></nav>
+<nav><button data-a="tab" data-t="g">General</button><button data-a="tab" data-t="cr">Envolvente</button><button data-a="tab" data-t="hu">Huecos</button><button data-a="tab" data-t="eq">Equipos</button><button data-a="tab" data-t="es">Estancias</button><button data-a="tab" data-t="cq">Croquis</button><button data-a="tab" data-t="am">Amianto</button><button data-a="tab" data-t="rs">Resumen</button><button data-a="tab" data-t="db">Dropbox</button></nav><button id="mic" aria-label="Dictar" title="Dictar">🎤</button><div id="vb" hidden><b></b><i></i></div>
 <script>
 const O=s=>s.split('|'),ORI='N|NE|E|SE|S|SO|O|NO',COMB='Gas natural|Gasóleo|GLP|Electricidad|Biomasa|Otro';
 const F={
@@ -213,6 +215,75 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='sh'){const t=$('#out').value,f=()=>{b.textContent='No disponible: usa Copiar';setTimeout(()=>b.textContent='Compartir',2500)};if(navigator.share){navigator.share({title:lab(v,D.c),text:t}).catch(x=>{if(!x||x.name!='AbortError')f()})}else f();return}
  else if(a=='cp'){const t=$('#out');t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(x){document.execCommand('copy')}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar resumen',1500);return}
  save();R()});
+// ---- Dictado por voz: di el nombre de la casilla y su valor ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const nzc=c=>c.normalize('NFD')[0].toLowerCase(),nz=t=>[...String(t)].map(nzc).join('');
+const isW=c=>!!c&&/[a-z0-9ñ]/.test(c);
+const SYN={'g.nom':['nombre de la visita','nombre'],'g.ref':['catastral','referencia'],'g.dir':['direccion','calle'],'g.mun':['poblacion','ciudad','localidad'],'g.zona':['zona'],'g.tipo':['tipo de edificio','tipo de inmueble','tipo'],'g.anio':['ano de construccion','ano construccion','ano'],'g.sup':['superficie util','superficie','metros utiles','metros cuadrados'],'g.plan':['plantas'],'g.alt':['altura libre','altura'],'g.ori':['orientacion de la fachada','orientacion'],
+'en.op':['operacion','venta o alquiler'],'en.prop':['propietaria','dueno'],'en.ptel':['telefono del propietario','email del propietario','correo del propietario','telefono de la propietaria'],'en.cli':['quien encarga','cliente'],'en.ctel':['telefono del cliente','email del cliente','correo del cliente','telefono de quien encarga'],'en.pre':['precio','importe'],'en.cob':['estado del cobro','pago'],'en.fcob':['fecha del cobro','fecha de pago'],'en.onot':['notas del encargo'],
+'cr.nom':['nombre','referencia'],'cr.lg':['longitud','largo'],'cr.ha':['alto','altura'],'cr.cont':['contacto'],'cr.esp':['espesor'],'cr.comp':['composicion','capas'],'cr.eai':['espesor del aislamiento','espesor de aislamiento'],'cr.col':['color'],
+'hu.cr':['cerramiento'],'hu.ud':['unidades','cantidad'],'hu.mar':['carpinteria','marco'],'hu.pm':['porcentaje de marco'],'hu.vid':['cristal','vidrio'],'hu.perm':['permeabilidad'],
+'es.nom':['estancia','tipo de estancia'],'es.ref':['planta','nombre'],'es.la':['largo','fondo'],'es.alt':['altura','alto'],'es.sv':['superficie de ventilacion'],'es.si':['superficie de iluminacion'],'es.hum':['humedad','humedades'],
+'cd.dorm':['dormitorios','habitaciones'],'cd.bano':['banos','aseos'],'cd.agua':['agua'],'cd.san':['saneamiento'],'cd.elec':['electricidad','boletin'],'cd.estr':['estructura'],'cd.cub':['cubierta'],
+'ah.hay':['presencia general','hay amianto','amianto general'],'am.elem':['elemento'],'am.ubi':['ubicacion','donde'],'am.est':['estado','conservacion'],'am.can':['cantidad','metros']};
+const GRP={acs:['agua caliente sanitaria','agua caliente','acs'],cal:['calefaccion'],ref:['refrigeracion','aire acondicionado','climatizacion'],ilu:['iluminacion'],ren:['energias renovables','renovables']};
+const NEWN={cr:['cerramiento','fachada','cubierta','suelo','medianera','particion'],hu:['hueco','ventana','puerta','lucernario'],es:['estancia','habitacion','salon','cocina','dormitorio','bano','aseo','pasillo','distribuidor','terraza','trastero'],am:['elemento','material']};
+const TABN={general:'g',envolvente:'cr',cerramientos:'cr',huecos:'hu',ventanas:'hu',equipos:'eq',instalaciones:'eq',estancias:'es',cedula:'es',croquis:'cq',plano:'cq',amianto:'am',resumen:'rs',dropbox:'db'};
+const ORIW={norte:'N',noreste:'NE',nordeste:'NE',este:'E',sureste:'SE',sudeste:'SE',sur:'S',suroeste:'SO',sudoeste:'SO',oeste:'O',noroeste:'NO'};
+let vgrp='acs';
+function labAl(l){let a=nz(l).replace(/\(.*?\)/g,'').replace(/nº/g,'numero').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();const o=[a];const m=a.match(/^numero de (.+)/);if(m)o.push(m[1]);return o}
+function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'+f[0];[...labAl(f[1]),...(SYN[k]||[])].forEach(a=>A.push({a,t:'f',pre,list,f}))});
+ if(tab=='g'){fl('g');fl('en')}
+ else if(tab=='cr'||tab=='hu')fl(tab,tab);
+ else if(tab=='es'){fl('cd');fl('es','es')}
+ else if(tab=='am'){fl('ah');fl('am','am')}
+ else if(tab=='eq'){F[vgrp].forEach(f=>[...labAl(f[1]),...(SYN[vgrp+'.'+f[0]]||[])].forEach(a=>A.push({a,t:'f',pre:vgrp,f})));Object.entries(GRP).forEach(([g,ws])=>ws.forEach(a=>A.push({a,t:'g',g})))}
+ if(NEWN[tab])NEWN[tab].forEach(n=>['nuevo','nueva','otro','otra','anadir','anade','agregar'].forEach(w=>A.push({a:w+' '+n,t:'n',n})));
+ Object.entries(TABN).forEach(([n,t])=>['pestana ','ir a ','ve a ','vamos a '].forEach(w=>A.push({a:w+n,t:'t',tab:t})));
+ return A.sort((x,y)=>y.a.length-x.a.length)}
+function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L]))return {i,e:i+L,x}}}return null}
+const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
+function wnum(s){let t=0,c=0,any=0;for(const w of s.split(/\s+/)){if(w=='y'||!w)continue;if(w=='mil'){t+=(c||1)*1000;c=0;any=1}else if(w in W1){c+=W1[w];any=1}else if(any)break}return any?t+c:null}
+function vNum(s){s=nz(s).replace(/(\d)\s*(?:coma|punto)\s*(\d)/g,'$1.$2').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/(\d)\s+(\d{3})\b/g,'$1$2');
+ const m=s.match(/-?\d+(\.\d+)?/);if(m)return m[0];const p=s.split(/\s(?:coma|punto)\s/);const a=wnum(p[0]);if(a==null)return null;if(p[1]){const b=wnum(p[1]);if(b!=null)return a+'.'+b}return String(a)}
+function vOpt(opts,val){let v=nz(val).replace(/[.,;:]/g,' ').trim();if(!v)return null;
+ if(opts.includes('N')){const w=v.split(/\s+/)[0];if(ORIW[w])return ORIW[w]}
+ if(/^(si|vale|afirmativo)\b/.test(v)&&opts.includes('Sí'))return 'Sí';
+ const O=opts.map(o=>[o,nz(o)]);let r=O.find(([o,n])=>n==v);if(r)return r[0];
+ r=O.find(([o,n])=>n.startsWith(v)||v.startsWith(n));if(r)return r[0];
+ const tv=v.split(/\s+/).map(w=>ORIW[w]?nz(ORIW[w]):w).filter(w=>w.length>1||/^[nseo]$/.test(w));let best=null,bs=0;O.forEach(([o,n])=>{const tn=n.split(/[\s,\-]+/);const s=tv.filter(w=>tn.some(x=>x==w||(w.length>3&&x.startsWith(w.slice(0,4))))).length;if(s>bs){bs=s;best=o}});return best}
+const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+function vDate(s){s=nz(s);const d=new Date(),p=n=>String(n).padStart(2,'0');if(/\bhoy\b/.test(s))return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+ let m=s.match(/(\d{1,2})\s*(?:de\s+)?([a-z]+)(?:\s+(?:de|del)\s+(\d{4}))?/);if(m&&MES[m[2]])return `${m[3]||d.getFullYear()}-${p(MES[m[2]])}-${p(m[1])}`;
+ m=s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);if(m)return `${m[3].length==2?'20'+m[3]:m[3]}-${p(m[2])}-${p(m[1])}`;return null}
+function vClean(s){s=s.trim().replace(/^[\s,.;:]+/,'');let o;do{o=s;s=s.replace(/^(es|son|de|del|igual a|a|el|la|:)\s+/i,'').replace(/[\s,.;:]+$/,'').replace(/\s+(y|el|la|los|las|de)$/i,'')}while(s!=o);return s}
+function vSet(x,val){const v=cur(),f=x.f;let o,pa;
+ if(x.list){if(!v[x.list].length)v[x.list].push({});const i=v[x.list].length-1;o=v[x.list][i];pa=`${x.list}.${i}.${f[0]}`}else{o=v[x.pre];pa=`${x.pre}.${f[0]}`}
+ let r;if(f[2]=='n')r=vNum(val);else if(f[2]=='s')r=vOpt(x.list=='hu'&&f[0]=='cr'?crOpts(v,o.cr):f[3],val);else if(f[2]=='d')r=vDate(val);else r=val?val[0].toUpperCase()+val.slice(1):null;
+ if(r==null||r==='')return {err:f[1]};o[f[0]]=r;
+ if(x.pre=='cr'&&(f[0]=='lg'||f[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0)o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);return {ok:f[1],pa}}
+function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,last=null,did=0;
+ while(pos<N.length){const A=vAliases(),m=vFind(N,pos,A);if(!m)break;const x=m.x;
+  if(x.t=='t'){tab=x.tab;did=1;pos=m.e;R();continue}
+  if(x.t=='g'){vgrp=x.g;pos=m.e;continue}
+  if(x.t=='n'){const v=cur(),it={};v[tab].push(it);did=1;const fk={cr:'tipo',hu:'tipo',es:'nom',am:'elem'}[tab],fd=F[tab].find(f=>f[0]==fk),op=vOpt(fd[3],x.n);if(op&&x.n!='hueco'&&x.n!='elemento'&&x.n!='estancia'&&x.n!='habitacion')it[fk]=op;ok.push('Añadido '+NM[tab].toLowerCase());pos=m.e;continue}
+  const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,val=vClean(O.slice(m.e,end).join(''));
+  if(val){const r=vSet(x,val);if(r.ok){ok.push(r.ok);last=r.pa;did=1}else bad.push(r.err)}
+  pos=end}
+ if(did){save();const y=scrollY;R();scrollTo(0,y);if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}}}
+ vInfo((ok.length?'✓ '+ok.join(', '):'')+(bad.length?(ok.length?' · ':'')+'No entendí el valor de: '+bad.join(', '):'')+(!ok.length&&!bad.length?'No he reconocido ninguna casilla en: «'+text.trim()+'»':''))}
+let rec=null,von=false;
+const vInfo=t=>{const b=$('#vb');b.querySelector('i').textContent=t};
+function vToggle(){if(von){von=false;try{rec.stop()}catch(e){}$('#mic').classList.remove('on');$('#vb').hidden=true;return}
+ if(!SR){msg('Este navegador no permite dictar. Usa Chrome, Edge o Safari actualizados.');return}
+ rec=new SR();rec.lang='es-ES';rec.continuous=true;rec.interimResults=true;
+ rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)vProcess(r[0].transcript);else it+=r[0].transcript}$('#vb').querySelector('b').textContent=it};
+ rec.onerror=e=>{if(e.error=='no-speech'||e.error=='aborted')return;von=false;$('#mic').classList.remove('on');$('#vb').hidden=true;msg(e.error=='not-allowed'||e.error=='service-not-allowed'?'Permite el uso del micrófono para dictar (icono del candado o ajustes del navegador).':e.error=='network'?'El dictado necesita conexión a internet.':'Error de dictado: '+e.error)};
+ rec.onend=()=>{if(von)setTimeout(()=>{try{rec.start()}catch(e){}},250)};
+ try{rec.start()}catch(e){msg('No se pudo iniciar el dictado.');return}
+ von=true;$('#mic').classList.add('on');$('#vb').hidden=false;$('#vb').querySelector('b').textContent='';
+ vInfo(tab=='eq'?'Di el grupo y luego las casillas: «calefacción, equipo caldera de condensación, potencia 24». Grupo actual: '+EQ.find(e=>e[0]==vgrp)[1]:'Di la casilla y su valor: «dirección calle Mayor 5, año de construcción 1975». «Nueva ventana» añade otro. «Ir a huecos» cambia de pestaña.')}
+document.addEventListener('click',e=>{if(e.target.closest('#mic'))vToggle()});
 R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

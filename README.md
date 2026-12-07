@@ -12,6 +12,16 @@ Abre: **https://fdoingedif-droid.github.io/toma-datos-ce3x/**
 
 Funciona sin conexión una vez abierta por primera vez. Los datos se guardan solo en el propio dispositivo (no se suben a ningún servidor); para pasarlos a otro sitio usa *Resumen* o *Dropbox*.
 
+## Dictado por voz
+
+Pulsa el botón 🎤 y di el nombre de la casilla seguido de su valor, por ejemplo: «dirección calle Mayor 5, año de construcción 1975, superficie útil 85 coma 5». Rellena las casillas de la pestaña abierta.
+
+- «Nueva ventana», «nueva fachada», «nuevo dormitorio», «nuevo elemento»: añade un elemento a la lista.
+- «Ir a huecos», «pestaña equipos»…: cambia de pestaña.
+- En Equipos, di primero el grupo: «calefacción…», «agua caliente…», «refrigeración…».
+
+Funciona en Chrome, Edge y Safari y necesita conexión a internet mientras se dicta.
+
 ## Dropbox (subida directa)
 
 La pestaña *Dropbox* sube el resumen, los datos, el croquis y las fotos a `/Visitas CE3X/<dirección>/` sin pasar por el menú de compartir. Antes hay que crear una app propia de Dropbox (gratis, una sola vez):
