@@ -31,6 +31,7 @@ h2 .b{padding:5px 9px;font-size:14px}
 label{font-size:13px;color:var(--mu);display:block}
 label input,label select,label textarea{margin-top:3px;font-size:16px;color:var(--tx)}
 .w{grid-column:1/-1}
+label.ck{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--tx);padding:4px 0;cursor:pointer}label.ck input{width:22px;height:22px;margin:0;flex:0 0 22px;accent-color:var(--ac)}
 .add{width:100%;border-style:dashed;margin-bottom:12px;color:var(--ac);font-weight:600}
 .p.add{color:var(--on)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
@@ -57,21 +58,23 @@ ilu:[['lamp','Tipo de lámparas','s',O('Incandescente|Halógena|Fluorescente|LED
 ren:[['st','Solar térmica (m²)','n'],['fv','Fotovoltaica (kWp)','n'],['obs','Notas','t']],
 es:[['nom','Estancia','s',O('Salón|Salón-comedor|Cocina|Dormitorio|Baño|Aseo|Pasillo|Distribuidor|Terraza|Trastero|Otra')],['ref','Nombre o planta','t'],['an','Ancho (m)','n'],['la','Largo (m)','n'],['alt','Altura (m)','n'],['vent','Ventilación','s',O('Natural directa|Patio|Conducto o mecánica|Ninguna')],['sv','Superficie ventilación (m²)','n'],['si','Superficie iluminación (m²)','n'],['est','Estado','s',O('Bueno|Aceptable|Deficiente')],['hum','Humedades','s',O('No|Leves|Importantes')],['obs','Notas','t']],
 cd:[['dorm','Nº de dormitorios','n'],['bano','Nº de baños y aseos','n'],['agua','Agua potable','s',O('Red pública|Pozo o depósito|No hay')],['san','Saneamiento','s',O('Red pública|Fosa séptica|No hay')],['elec','Instalación eléctrica','s',O('Con boletín|Sin boletín|Obsoleta|No hay')],['gas','Gas','s',O('Natural|Butano|No hay')],['estr','Estado de la estructura','s',O('Bueno|Aceptable|Deficiente')],['cub','Estado de la cubierta','s',O('Bueno|Aceptable|Deficiente')],['obs','Observaciones','a']],
-en:[['op','Operación del inmueble','s',O('Venta|Alquiler')],['prop','Propietario','t'],['ptel','Teléfono o email del propietario','t'],['cli','Quién encarga el trabajo','t'],['ctel','Teléfono o email de quien encarga','t'],['pre','Presupuesto (€)','n'],['fac','Factura','s',O('Con factura|Sin factura')],['cob','Cobro','s',O('Pendiente|Cobrado|Cobro parcial')],['fcob','Fecha de cobro','d'],['onot','Notas del encargo','a']],
+en:[['op','Operación del inmueble','s',O('Venta|Alquiler')],['prop','Propietario (nombre)','t'],['pdni','DNI del propietario','t'],['ptel','Teléfono del propietario','t'],['pmail','Email del propietario','t'],['pdir','Dirección del propietario','t'],['ploc','Localidad del propietario','t'],['pcp','Código postal del propietario','t'],['cli','Quién encarga el trabajo','t'],['ctel','Teléfono o email de quien encarga','t'],['pre','Presupuesto (€)','n'],['fac','Factura','s',O('Con factura|Sin factura')],['cob','Cobro','s',O('Pendiente|Cobrado|Cobro parcial')],['fcob','Fecha de cobro','d'],['onot','Notas del encargo','a']],
+pt:[['pf','Pilar en fachada','c'],['pe','Pilar en esquina','c'],['ch','Contorno de hueco','c'],['cp','Caja de persiana','c'],['ff','Encuentro fachada con forjado','c'],['fc','Encuentro fachada con cubierta','c'],['fa','Encuentro fachada con suelo en contacto con el aire','c'],['fs','Encuentro fachada con solera','c']],
 ah:[['hay','Presencia general de amianto','s',O('Sí|No|No determinado')],['obs','Observaciones','a']],
 am:[['elem','Elemento','s',O('Cubierta de fibrocemento|Depósito de agua|Bajantes o tuberías|Conductos de ventilación|Revestimiento o falso techo|Suelos vinílicos|Otro')],['ubi','Ubicación','t'],['pres','Presencia','s',O('Sí|No|Probable, a analizar')],['est','Estado de conservación','s',O('Bueno|Deterioro leve|Deterioro grave|Friable o dañado')],['can','Cantidad (m² o m)','t'],['obs','Notas','t']]};
 const EQ=[['acs','Agua caliente sanitaria'],['cal','Calefacción'],['ref','Refrigeración'],['ilu','Iluminación (terciario)'],['ren','Energías renovables']];
 const $=s=>document.querySelector(s),n=x=>parseFloat(x)||0;
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const nv=()=>({id:Date.now(),g:{},cr:[],hu:[],es:[],am:[],cd:{},ah:{},en:{},acs:{},cal:{},ref:{},ilu:{},ren:{}});
+const nv=()=>({id:Date.now(),pt:{},g:{},cr:[],hu:[],es:[],am:[],cd:{},ah:{},en:{},acs:{},cal:{},ref:{},ilu:{},ren:{}});
 let D=null,tab='g';
 try{D=JSON.parse(localStorage.getItem('ce3x'))}catch(e){}
 if(!D||!D.v||!D.v.length)D={v:[nv()],c:0};
-const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en'].forEach(k=>v[k]=v[k]||{});return v};
+const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt'].forEach(k=>v[k]=v[k]||{});return v};
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.style.borderColor=m.style.color=ok?'var(--ac)':'var(--dg)';if(t)setTimeout(()=>{if(m.textContent==t)m.textContent=''},ok?6000:9000)};
 const save=()=>{try{localStorage.setItem('ce3x',JSON.stringify(D));return 1}catch(e){msg('No hay espacio para guardar: borra fotos o visitas antiguas.');return 0}};
 const lab=(v,i)=>v.g.nom||v.g.dir||'Visita '+(i+1);
 function fld(f,v,p){const[k,l,t,o]=f;let h;
+ if(t=='c')return `<label class="ck w"><input type="checkbox" data-p="${p}"${v?' checked':''}>${l}</label>`;
  if(t=='s')h=`<select data-p="${p}"><option value=""></option>${o.map(x=>`<option${x==v?' selected':''}>${x}</option>`).join('')}</select>`;
  else if(t=='a')h=`<textarea data-p="${p}" rows="2">${esc(v)}</textarea>`;
  else h=`<input data-p="${p}" type="${t=='n'?'number':t=='d'?'date':'text'}"${t=='n'?' inputmode="decimal" step="any"':''} value="${esc(v)}">`;
@@ -90,6 +93,7 @@ function sum(v){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'').fi
  L.push('DATOS GENERALES');F.g.forEach(f=>v.g[f[0]]&&L.push(f[1]+': '+v.g[f[0]]));
  L.push('','ENCARGO');F.en.forEach(f=>v.en[f[0]]&&L.push(f[1]+': '+v.en[f[0]]));
  L.push('','CERRAMIENTOS');v.cr.forEach((c,i)=>L.push((i+1)+'. '+ln(F.cr,c)));
+ L.push('','PUENTES TÉRMICOS',F.pt.filter(f=>(v.pt||{})[f[0]]).map(f=>f[1]).join(', ')||'Ninguno marcado');
  const ha={},fa={},ar=c=>n(c.an)*n(c.al)*(c.ud===undefined||c.ud===''?1:n(c.ud));
  L.push('','HUECOS');v.hu.forEach((c,i)=>{L.push((i+1)+'. '+ln(F.hu,c)+' · Área total: '+ar(c).toFixed(2)+' m²');const o=c.ori||'?';ha[o]=(ha[o]||0)+ar(c)});
  v.cr.forEach(c=>{if(c.tipo=='Fachada'){const o=c.ori||'?';fa[o]=(fa[o]||0)+n(c.sup)}});
@@ -105,7 +109,8 @@ function R(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
  const v=cur();let h='';
  if(tab=='g')h=`<section><h2>Buscar en Catastro</h2><p class="sm">Escribe la dirección con municipio y provincia, o la referencia catastral. Rellena las casillas vacías de Datos generales${dbx().rt?' y sube la visita a Dropbox':''}.</p><input id="cqi" placeholder="Av. Canal 142 1º 3ª, El Prat de Llobregat, Barcelona" value="${esc(v.g.ref||[v.g.dir,v.g.mun,v.g.prov].filter(Boolean).join(', '))}" autocomplete="off"><button class="b p add" style="border-style:solid;margin-top:10px;margin-bottom:0" data-a="cat">Buscar en Catastro</button><div id="cqr"></div></section>`+card('Datos generales',F.g.map(f=>fld(f,v.g[f[0]],'g.'+f[0])).join(''))+card('Propietario y encargo',F.en.map(f=>fld(f,v.en[f[0]],'en.'+f[0])).join(''));
- else if(tab=='cr'||tab=='hu')h=list(tab,v);
+ else if(tab=='cr')h=card('Puentes térmicos',F.pt.map(f=>fld(f,v.pt[f[0]],'pt.'+f[0])).join(''))+list('cr',v);
+ else if(tab=='hu')h=list(tab,v);
  else if(tab=='eq')h=EQ.map(([k,t])=>card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
  else if(tab=='es')h=card('Datos de la vivienda',F.cd.map(f=>fld(f,v.cd[f[0]],'cd.'+f[0])).join(''))+list('es',v)+totalEs(v);
  else if(tab=='cq')h=croquis(v);
@@ -114,7 +119,7 @@ function R(){
  else h=`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el croquis no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
  $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink()}window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
- const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}save()});
+ const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}save()});
 $('#sel').addEventListener('change',e=>{D.c=+e.target.value;save();R()});
 const pt=(s,e)=>{const q=s.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(s.getScreenCTM().inverse())};
 function plan(v,x){const S=40,es=v.es;let cx=0,cy=0,rh=0;
@@ -133,7 +138,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v10';
+const APPV='v11';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -223,8 +228,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const nzc=c=>c.normalize('NFD')[0].toLowerCase(),nz=t=>[...String(t)].map(nzc).join('');
 const isW=c=>!!c&&/[a-z0-9ñ]/.test(c);
-const SYN={'g.nom':['nombre de la visita','nombre'],'g.ref':['catastral','referencia'],'g.dir':['direccion','calle'],'g.mun':['poblacion','ciudad','localidad'],'g.zona':['zona'],'g.tipo':['tipo de edificio','tipo de inmueble','tipo'],'g.anio':['ano de construccion','ano construccion','ano'],'g.sup':['superficie util','superficie','metros utiles','metros cuadrados'],'g.plan':['plantas'],'g.alt':['altura libre','altura'],'g.ori':['orientacion de la fachada','orientacion'],
-'en.op':['operacion','venta o alquiler'],'en.prop':['propietaria','dueno'],'en.ptel':['telefono del propietario','email del propietario','correo del propietario','telefono de la propietaria'],'en.cli':['quien encarga','cliente'],'en.ctel':['telefono del cliente','email del cliente','correo del cliente','telefono de quien encarga'],'en.pre':['precio','importe'],'en.cob':['estado del cobro','pago'],'en.fcob':['fecha del cobro','fecha de pago'],'en.onot':['notas del encargo'],
+const SYN={'g.nom':['nombre de la visita','nombre'],'g.ref':['catastral','referencia'],'g.dir':['direccion'],'g.mun':['poblacion','ciudad'],'g.zona':['zona'],'g.tipo':['tipo de edificio','tipo de inmueble','tipo'],'g.anio':['ano de construccion','ano construccion','ano'],'g.sup':['superficie util','superficie','metros utiles','metros cuadrados'],'g.plan':['plantas'],'g.alt':['altura libre','altura'],'g.ori':['orientacion de la fachada','orientacion'],
+'en.op':['operacion','venta o alquiler'],'en.prop':['propietario','propietaria','nombre del propietario'],'en.pdni':['dni','nif','nie','dni de la propietaria'],'en.ptel':['telefono de la propietaria'],'en.pmail':['correo del propietario','correo electronico del propietario','email de la propietaria','correo de la propietaria'],'en.pdir':['domicilio del propietario','domicilio','direccion de la propietaria'],'en.ploc':['localidad','poblacion del propietario','localidad de la propietaria'],'en.pcp':['codigo postal','cp'],'en.cli':['quien encarga','cliente'],'en.ctel':['telefono del cliente','email del cliente','correo del cliente','telefono de quien encarga'],'en.pre':['precio','importe'],'en.cob':['estado del cobro','pago'],'en.fcob':['fecha del cobro','fecha de pago'],'en.onot':['notas del encargo'],
+'pt.pf':['pilar fachada'],'pt.pe':['pilar esquina'],'pt.ch':['contorno hueco','contorno de huecos'],'pt.cp':['caja persiana','cajon de persiana','caja de persianas'],'pt.ff':['encuentro fachada forjado','frente de forjado'],'pt.fc':['encuentro fachada cubierta'],'pt.fa':['encuentro fachada suelo','encuentro fachada suelo en contacto aire','suelo en contacto con el aire'],'pt.fs':['encuentro fachada solera','solera'],
 'cr.nom':['nombre','referencia'],'cr.lg':['longitud','largo'],'cr.ha':['alto','altura'],'cr.cont':['contacto'],'cr.esp':['espesor'],'cr.comp':['composicion','capas'],'cr.eai':['espesor del aislamiento','espesor de aislamiento'],'cr.col':['color'],
 'hu.cr':['cerramiento'],'hu.ud':['unidades','cantidad'],'hu.mar':['carpinteria','marco'],'hu.pm':['porcentaje de marco'],'hu.vid':['cristal','vidrio'],'hu.perm':['permeabilidad'],
 'es.nom':['estancia','tipo de estancia'],'es.ref':['planta','nombre'],'es.la':['largo','fondo'],'es.alt':['altura','alto'],'es.sv':['superficie de ventilacion'],'es.si':['superficie de iluminacion'],'es.hum':['humedad','humedades'],
@@ -238,7 +244,8 @@ let vgrp='acs';
 function labAl(l){let a=nz(l).replace(/\(.*?\)/g,'').replace(/nº/g,'numero').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();const o=[a];const m=a.match(/^numero de (.+)/);if(m)o.push(m[1]);return o}
 function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'+f[0];[...labAl(f[1]),...(SYN[k]||[])].forEach(a=>A.push({a,t:'f',pre,list,f}))});
  if(tab=='g'){fl('g');fl('en')}
- else if(tab=='cr'||tab=='hu')fl(tab,tab);
+ else if(tab=='cr'){fl('pt');fl('cr','cr')}
+ else if(tab=='hu')fl('hu','hu');
  else if(tab=='es'){fl('cd');fl('es','es')}
  else if(tab=='am'){fl('ah');fl('am','am')}
  else if(tab=='eq'){F[vgrp].forEach(f=>[...labAl(f[1]),...(SYN[vgrp+'.'+f[0]]||[])].forEach(a=>A.push({a,t:'f',pre:vgrp,f})));Object.entries(GRP).forEach(([g,ws])=>ws.forEach(a=>A.push({a,t:'g',g})))}
@@ -264,7 +271,7 @@ function vDate(s){s=nz(s);const d=new Date(),p=n=>String(n).padStart(2,'0');if(/
 function vClean(s){s=s.trim().replace(/^[\s,.;:]+/,'');let o;do{o=s;s=s.replace(/^(es|son|de|del|igual a|a|el|la|:)\s+/i,'').replace(/[\s,.;:]+$/,'').replace(/\s+(y|el|la|los|las|de)$/i,'')}while(s!=o);return s}
 function vSet(x,val){const v=cur(),f=x.f;let o,pa;
  if(x.list){if(!v[x.list].length)v[x.list].push({});const i=v[x.list].length-1;o=v[x.list][i];pa=`${x.list}.${i}.${f[0]}`}else{o=v[x.pre];pa=`${x.pre}.${f[0]}`}
- let r;if(f[2]=='n')r=vNum(val);else if(f[2]=='s')r=vOpt(x.list=='hu'&&f[0]=='cr'?crOpts(v,o.cr):f[3],val);else if(f[2]=='d')r=vDate(val);else r=val?val[0].toUpperCase()+val.slice(1):null;
+ let r;if(f[2]=='c'){o[f[0]]=/^(no|sin|quit|desmarc|ningun)/.test(nz(val||''))?'':'Sí';return {ok:f[1]+(o[f[0]]?' ✓':' ✗'),pa}}if(f[2]=='n')r=vNum(val);else if(f[2]=='s')r=vOpt(x.list=='hu'&&f[0]=='cr'?crOpts(v,o.cr):f[3],val);else if(f[2]=='d')r=vDate(val);else if(/mail/.test(f[0]))r=nz(val).replace(/\s*arroba\s*/g,'@').replace(/\s*(punto|\.)\s*/g,'.').replace(/\s*(guion bajo)\s*/g,'_').replace(/\s*guion\s*/g,'-').replace(/\s+/g,'');else if(f[0]=='pdni')r=val.replace(/[\s.\-]/g,'').toUpperCase();else r=val?val[0].toUpperCase()+val.slice(1):null;
  if(r==null||r==='')return {err:f[1]};o[f[0]]=r;
  if(x.pre=='cr'&&(f[0]=='lg'||f[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0)o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);return {ok:f[1],pa}}
 function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,last=null,did=0,vcat=0;
@@ -274,7 +281,7 @@ function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,la
   if(x.t=='c'){vcat=1;did=1;ok.push('Buscar en Catastro');pos=m.e;continue}
   if(x.t=='n'){const v=cur(),it={};v[tab].push(it);did=1;const fk={cr:'tipo',hu:'tipo',es:'nom',am:'elem'}[tab],fd=F[tab].find(f=>f[0]==fk),op=vOpt(fd[3],x.n);if(op&&x.n!='hueco'&&x.n!='elemento'&&x.n!='estancia'&&x.n!='habitacion')it[fk]=op;ok.push('Añadido '+NM[tab].toLowerCase());pos=m.e;continue}
   const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,val=vClean(O.slice(m.e,end).join(''));
-  if(val){const r=vSet(x,val);if(r.ok){ok.push(r.ok);last=r.pa;did=1}else bad.push(r.err)}
+  if(val||x.f[2]=='c'){const r=vSet(x,val);if(r.ok){ok.push(r.ok);last=r.pa;did=1}else bad.push(r.err)}
   pos=end}
  if(did){save();const y=scrollY;R();scrollTo(0,y);if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}}if(vcat)setTimeout(()=>{const cb=document.querySelector('[data-a=cat]');if(cb)cb.click()},150)}
  vInfo((ok.length?'✓ '+ok.join(', '):'')+(bad.length?(ok.length?' · ':'')+'No entendí el valor de: '+bad.join(', '):'')+(!ok.length&&!bad.length?'No he reconocido ninguna casilla en: «'+text.trim()+'»':''))}
