@@ -152,7 +152,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v13';
+const APPV='v14';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -183,16 +183,57 @@ async function dbxUp(v,b){if(navigator.onLine===false){msg('Sin conexión. Súbe
   b.textContent='✓ Subido a Dropbox';if(!b.tagName)msg('✓ Subido a Dropbox: '+base,1);setTimeout(()=>{b.disabled=false;b.textContent='Subir a Dropbox'},3000)}
  catch(e){msg('No se pudo subir a Dropbox: '+e.message);b.disabled=false;b.textContent='Subir a Dropbox'}}
 const dbCard=v=>{const c=dbx();
- if(c.rt)return `<section><h2>Subir a Dropbox</h2><p class="sm">Carpeta: <b>${esc(dbxDir()+'/'+fname(v))}</b></p><p class="sm">Se suben directamente el resumen, los datos, el croquis y las fotos de amianto. Si la carpeta no existe, Dropbox la crea; si ya existe, se actualizan los archivos.</p><button id="shb" class="b p add" style="border-style:solid" data-a="dbx" disabled>Preparando archivos…</button><label>Carpeta principal en Dropbox<input data-dbx="dir" value="${esc(c.dir||DBD)}" autocomplete="off"></label><button class="b add" style="border-style:solid;margin-top:12px" data-a="dbo">Otras opciones de compartir</button><button class="b d add" style="border-style:solid" data-a="dbd" data-l="Desconectar Dropbox">Desconectar Dropbox</button></section>`;
+ if(c.rt)return `<section><h2>Subir a Dropbox</h2><p class="sm">Carpeta: <b>${esc(dbxDir()+'/'+fname(v))}</b></p><p class="sm">Se suben directamente el resumen en PDF (con croquis y fotos), los datos, el croquis y las fotos de amianto. Si la carpeta no existe, Dropbox la crea; si ya existe, se actualizan los archivos.</p><button id="shb" class="b p add" style="border-style:solid" data-a="dbx" disabled>Preparando archivos…</button><label>Carpeta principal en Dropbox<input data-dbx="dir" value="${esc(c.dir||DBD)}" autocomplete="off"></label><button class="b add" style="border-style:solid;margin-top:12px" data-a="dbo">Otras opciones de compartir</button><button class="b d add" style="border-style:solid" data-a="dbd" data-l="Desconectar Dropbox">Desconectar Dropbox</button></section>`;
  return `<section><h2>Activar Dropbox</h2><p class="sm">Escribe la contraseña del equipo. Solo hay que hacerlo una vez en cada móvil u ordenador; después, un botón sube todo a Dropbox directamente.</p><label>Contraseña del equipo<span style="display:flex;gap:6px;margin-top:3px"><input id="dbp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:0"><button type="button" class="b" data-a="eye" aria-label="Mostrar contraseña" title="Mostrar u ocultar" style="flex:0 0 52px;font-size:20px;padding:0">👁</button></span></label><button class="b p add" style="border-style:solid;margin-top:12px" data-a="dbt">Activar</button><button class="b add" style="border-style:solid" data-a="dbo">Compartir sin activar (otras apps)</button><details><summary class="sm" style="cursor:pointer">Conectar con otra cuenta de Dropbox</summary><p class="sm">Solo hay que hacerlo una vez en cada móvil u ordenador. Después, un botón sube todo a Dropbox directamente.</p>${DBX_KEY?'':`<label>1. App key de Dropbox<input data-dbx="key" value="${esc(c.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}<a id="dba" class="b p add" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:12px;opacity:.6">${DBX_KEY?'1':'2'}. Abrir Dropbox y pulsar Permitir</a><button class="b add" style="border-style:solid" data-a="dbl">Copiar enlace (si Dropbox se queda en blanco, pégalo en Chrome o Safari)</button><label>${DBX_KEY?'2':'3'}. Copia el código que muestra Dropbox y pégalo aquí<input id="dbc" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="b p add" style="border-style:solid;margin-top:12px" data-a="dbk">${DBX_KEY?'3':'4'}. Conectar</button></details><p class="sm" style="margin:10px 0 0">Versión de la app: ${APPV}</p></section>`};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.dbx;if(k)dbxSet({[k]:e.target.value.trim()})});
 let pf=[];
 const d2b=u=>{const[a,b]=u.split(','),s=atob(b),u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i);return new Blob([u8],{type:/:(.*?);/.exec(a)[1]})};
-function prep(v){const fn=fname(v);pf=[new File([sum(v)],fn+' - resumen.txt',{type:'text/plain'}),new File([JSON.stringify(v)],fn+' - datos.txt',{type:'text/plain'})];
- v.am.forEach((a,i)=>(a.fo||[]).forEach((u,j)=>pf.push(new File([d2b(u)],`${fn} - amianto ${i+1}-${j+1}.jpg`,{type:'image/jpeg'}))));
- const fin=()=>{const b=$('#shb');if(b){b.disabled=false;b.textContent='Subir a Dropbox'}};
- if(!v.es.length)return fin();
- const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.toBlob(bl=>{pf.push(new File([bl],fn+' - croquis.png',{type:'image/png'}));fin()})};im.onerror=fin;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(plan(v,1))}
+// ---- PDF del resumen (generado en el dispositivo, sin conexión) ----
+const PDFW={'€':'\x80','‚':'\x82','„':'\x84','…':'\x85','‘':'\x91','’':'\x92','“':'\x93','”':'\x94','•':'\x95','–':'\x96','—':'\x97','™':'\x99','✓':'\xB7'};
+const pEnc=s=>{let o='';for(const ch of String(s)){const c=ch.codePointAt(0);o+=c<128||(c>=160&&c<256)?ch:(PDFW[ch]||'?')}return o};
+const pEsc=s=>pEnc(s).replace(/[\\()]/g,'\\$&').replace(/[\r\n\t]/g,' ');
+const pB=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
+const d2u8=u=>{const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
+let pCx=null;const pTW=(s,sz,b)=>{pCx=pCx||document.createElement('canvas').getContext('2d');pCx.font=(b?'bold ':'')+sz+'px Helvetica, Arial, sans-serif';return pCx.measureText(s).width*1.05};
+function pWrap(s,sz,b,mw){const out=[];let l='';for(const w of String(s).split(/\s+/)){const t=l?l+' '+w:w;if(pTW(t,sz,b)<=mw||!l)l=t;else{out.push(l);l=w}}out.push(l);return out}
+function pdfMake(title,sub,lines,imgs){const W=595.28,H=841.89,M=48,CW=W-2*M,pages=[];let c='',y=0;
+ const np=()=>{if(c)pages.push(c);c='';y=H-M};np();
+ const tx=(s,sz,b,x=M,col)=>{if(y<M+sz+14)np();c+=`${col||'0.08 0.13 0.17'} rg BT /${b?'F2':'F1'} ${sz} Tf ${x.toFixed(2)} ${(y-sz).toFixed(2)} Td (${pEsc(s)}) Tj ET\n`;y-=sz*1.38};
+ tx(title,16,1,M,'0.06 0.48 0.31');tx(sub,9,0,M,'0.36 0.42 0.47');y-=4;c+=`0.84 0.86 0.89 RG 0.8 w ${M} ${y} m ${W-M} ${y} l S\n`;y-=10;
+ for(const L of lines){if(!L.trim()){y-=4;continue}
+  if(/^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ()\-]{2,}($|\s\()/.test(L)){if(y<M+60)np();y-=6;tx(L,11.5,1,M,'0.06 0.48 0.31');continue}
+  const m=L.match(/^(\d+\.\s)(.*)$/);const ind=m?14:0;let first=true;
+  for(const p of pWrap(m?m[2]:L,9.5,0,CW-ind)){if(first&&m){if(y<M+24)np();c+=`0.08 0.13 0.17 rg BT /F2 9.5 Tf ${M} ${(y-9.5).toFixed(2)} Td (${pEsc(m[1])}) Tj ET\n`}tx(p,9.5,0,M+ind);first=false}}
+ imgs.forEach((im,i)=>{let w=CW,h=w*im.h/im.w;const mh=H-2*M-40;if(h>mh){h=mh;w=h*im.w/im.h}
+  if(y-h-30<M)np();else y-=10;tx(im.cap,11,1,M,'0.06 0.48 0.31');y-=4;c+=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${M} ${(y-h).toFixed(2)} cm /Im${i} Do Q\n`;y-=h+8});
+ pages.push(c);const N=pages.length,P=[],off=[];let len=0;const add=x=>{const b=typeof x=='string'?pB(x):x;P.push(b);len+=b.length};
+ const obj=(i,s,bin)=>{off[i]=len;add(`${i} 0 obj\n${s}`);if(bin){add(bin);add('\nendstream')}add('\nendobj\n')};
+ add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');const iB=5,pg0=iB+imgs.length;
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,`<< /Type /Pages /Count ${N} /Kids [${pages.map((_,k)=>(pg0+2*k)+' 0 R').join(' ')}] >>`);
+ obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+ obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ imgs.forEach((im,k)=>obj(iB+k,`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.u8.length} >>\nstream\n`,im.u8));
+ const xo=imgs.length?`/XObject << ${imgs.map((_,k)=>`/Im${k} ${iB+k} 0 R`).join(' ')} >>`:'';
+ pages.forEach((s,k)=>{s+=`0.36 0.42 0.47 rg BT /F1 8 Tf ${W-M-60} 24 Td (${pEsc('Página '+(k+1)+' de '+N)}) Tj ET\n`;const cs=pB(s),pi=pg0+2*k;
+  obj(pi,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> ${xo} >> /Contents ${pi+1} 0 R >>`);
+  obj(pi+1,`<< /Length ${cs.length} >>\nstream\n`,cs)});
+ const n=pg0+2*N,xr=len;add(`xref\n0 ${n}\n0000000000 65535 f \n`+Array.from({length:n-1},(_,k)=>String(off[k+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+ return new Blob(P,{type:'application/pdf'})}
+const imgLoad=src=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ko(Error('imagen'));im.src=src});
+async function croqImg(v){const im=await imgLoad('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(plan(v,1))),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);
+ const png=await new Promise(r=>c.toBlob(r,'image/png'));return {u8:d2u8(c.toDataURL('image/jpeg',.9)),w:c.width,h:c.height,png,cap:'Croquis'}}
+let pfTok=0;
+async function prep(v){const tk=++pfTok,fn=fname(v),out=[],imgs=[];let cro=null;
+ try{if(v.es.length){try{cro=await croqImg(v);imgs.push(cro)}catch(e){}}
+  for(const [i,a] of v.am.entries())for(const [j,u] of (a.fo||[]).entries()){try{const im=await imgLoad(u);imgs.push({u8:d2u8(u),w:im.naturalWidth,h:im.naturalHeight,cap:`Amianto ${i+1}${a.elem?' · '+a.elem:''} · foto ${j+1}`})}catch(e){}}
+  const g=v.g,sub=[g.mun,g.ref?'Ref. catastral '+g.ref:'','Fecha: '+new Date().toLocaleDateString('es-ES')].filter(Boolean).join(' · ');
+  out.push(new File([pdfMake('Toma de datos · '+(g.dir||g.nom||'Visita'),sub,sum(v).split('\n'),imgs)],fn+' - resumen.pdf',{type:'application/pdf'}));
+  out.push(new File([JSON.stringify(v)],fn+' - datos.json',{type:'application/json'}));
+  if(cro&&cro.png)out.push(new File([cro.png],fn+' - croquis.png',{type:'image/png'}));
+  v.am.forEach((a,i)=>(a.fo||[]).forEach((u,j)=>out.push(new File([d2b(u)],`${fn} - amianto ${i+1}-${j+1}.jpg`,{type:'image/jpeg'}))))}
+ catch(e){msg('No se pudo preparar el PDF: '+e.message)}
+ if(tk!=pfTok)return;pf=out;const b=$('#shb');if(b){b.disabled=false;b.textContent='Subir a Dropbox'}}
 let dr=null;
 function poly(r,i,c){const S=40,q=r.pts.map(p=>[p[0]*S,p[1]*S]),m=q.length;let A=0,cx=0,cy=0;
  q.forEach((a,j)=>{const b=q[(j+1)%m],k=a[0]*b[1]-b[0]*a[1];A+=k;cx+=(a[0]+b[0])*k;cy+=(a[1]+b[1])*k});
@@ -376,7 +417,7 @@ async function catRun(b,q){b.disabled=true;const t0=b.textContent;b.textContent=
   catDone(r)}
  catch(e){msg('Catastro: '+e.message)}finally{b.disabled=false;b.textContent=t0}}
 function catDone(r){const y=scrollY;R();scrollTo(0,y);msg('✓ Datos del Catastro: '+(r.done.length?r.done.join(', '):'nada nuevo (las casillas ya tenían datos)')+'. Revisa y completa el resto en la visita.',1);
- if(dbx().rt&&navigator.onLine!==false){const v=cur();prep(v);setTimeout(()=>dbxUp(v,{}),800)}}
+ if(dbx().rt&&navigator.onLine!==false){const v=cur();prep(v).then(()=>dbxUp(v,{}))}}
 R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
