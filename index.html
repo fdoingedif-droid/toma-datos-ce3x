@@ -131,7 +131,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const DBX_KEY='',DK='ce3x-dbx',DBD='/Visitas CE3X';
+const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 const dbx=()=>{let o={};try{o=JSON.parse(localStorage.getItem(DK))||{}}catch(e){}if(!o.key)o.key=DBX_KEY;return o};
 const dbxSet=o=>{try{localStorage.setItem(DK,JSON.stringify({...dbx(),...o}))}catch(e){}};
 const dbxDir=()=>'/'+((dbx().dir||DBD).replace(/^\/+|\/+$/g,'')||'Visitas CE3X');
