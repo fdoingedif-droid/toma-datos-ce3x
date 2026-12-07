@@ -302,7 +302,7 @@ function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'
  if(tab=='g'){fl('g');fl('en')}
  else if(tab=='cr'){fl('pt');fl('cr','cr')}
  else if(tab=='hu')fl('hu','hu');
- else if(tab=='es'){fl('cd');fl('es','es')}
+ else if(tab=='es'){fl('cd')}
  else if(tab=='am'){fl('ah');fl('am','am')}
  else if(tab=='eq'){F[vgrp].forEach(f=>[...labAl(f[1]),...(SYN[vgrp+'.'+f[0]]||[])].forEach(a=>A.push({a,t:'f',pre:vgrp,f})));Object.entries(GRP).forEach(([g,ws])=>ws.forEach(a=>A.push({a,t:'g',g})))}
  if(NEWN[tab])NEWN[tab].forEach(n=>['nuevo','nueva','otro','otra','anadir','anade','agregar'].forEach(w=>A.push({a:w+' '+n,t:'n',n})));
