@@ -100,7 +100,7 @@ function fotos(it,i){return `<div class="w"><div class="ph">${(it.fo||[]).map((s
 function list(k,v){const nm=NM[k];
  return v[k].map((it,i)=>card(`${i+1}. ${esc(it.tipo||it.nom||it.elem||nm)}${k=='es'?' · '+sp(it).toFixed(2)+' m²':''}`,F[k].filter(f=>!(it.pts&&(f[0]=='an'||f[0]=='la'))).map(f=>fld(k=='hu'&&f[0]=='cr'?[f[0],f[1],'s',crOpts(v,it.cr)]:f,it[f[0]],`${k}.${i}.${f[0]}`)).join('')+(k=='am'?fotos(it,i):''),
   `<span><button class="b" data-a="dup" data-k="${k}" data-i="${i}">Copiar</button><button class="b d" data-a="dl" data-k="${k}" data-i="${i}" data-l="Borrar">Borrar</button></span>`)).join('')
-  +`<button class="b add" data-a="add" data-k="${k}">+ Añadir ${nm.toLowerCase()}</button>`}
+  +(k=='es'?'':`<button class="b add" data-a="add" data-k="${k}">+ Añadir ${nm.toLowerCase()}</button>`)}
 function sum(v){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'').filter(Boolean).join(' · ');
  L.push('DATOS GENERALES');F.g.forEach(f=>v.g[f[0]]&&L.push(f[1]+': '+v.g[f[0]]));
  L.push('','ENCARGO');F.en.forEach(f=>v.en[f[0]]&&L.push(f[1]+': '+v.en[f[0]]));
@@ -126,7 +126,7 @@ function R(){
  else if(tab=='cr')h=card('Puentes térmicos',F.pt.map(f=>fld(f,v.pt[f[0]],'pt.'+f[0])).join(''))+list('cr',v);
  else if(tab=='hu')h=list(tab,v);
  else if(tab=='eq')h=EQ.map(([k,t])=>card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
- else if(tab=='es')h=card('Datos de la vivienda',F.cd.map(f=>fld(f,v.cd[f[0]],'cd.'+f[0])).join(''))+suCard(v)+list('es',v)+totalEs(v);
+ else if(tab=='es')h=card('Datos de la vivienda',F.cd.map(f=>fld(f,v.cd[f[0]],'cd.'+f[0])).join(''))+suCard(v)+(v.es.length?'<p class="sm">Estancias dibujadas en el croquis:</p>'+list('es',v)+totalEs(v):'');
  else if(tab=='cq')h=croquis(v);
  else if(tab=='db')h=dbCard(v);
  else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join(''))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
@@ -152,7 +152,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v14';
+const APPV='v15';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -293,7 +293,7 @@ const SYN={'g.nom':['nombre de la visita','nombre'],'g.ref':['catastral','refere
 'cd.dorm':['dormitorios','habitaciones'],'cd.bano':['banos','aseos'],'cd.agua':['agua'],'cd.san':['saneamiento'],'cd.elec':['electricidad','boletin'],'cd.estr':['estructura'],'cd.cub':['cubierta'],
 'ah.hay':['presencia general','hay amianto','amianto general'],'am.elem':['elemento'],'am.ubi':['ubicacion','donde'],'am.est':['estado','conservacion'],'am.can':['cantidad','metros']};
 const GRP={acs:['agua caliente sanitaria','agua caliente','acs'],cal:['calefaccion'],ref:['refrigeracion','aire acondicionado','climatizacion'],ilu:['iluminacion'],ren:['energias renovables','renovables']};
-const NEWN={cr:['cerramiento','fachada','cubierta','suelo','medianera','particion'],hu:['hueco','ventana','puerta','lucernario'],es:['estancia','habitacion','salon','cocina','dormitorio','bano','aseo','pasillo','distribuidor','terraza','trastero'],am:['elemento','material']};
+const NEWN={cr:['cerramiento','fachada','cubierta','suelo','medianera','particion'],hu:['hueco','ventana','puerta','lucernario'],am:['elemento','material']};
 const TABN={general:'g',envolvente:'cr',cerramientos:'cr',huecos:'hu',ventanas:'hu',equipos:'eq',instalaciones:'eq',estancias:'es',cedula:'es',croquis:'cq',plano:'cq',amianto:'am',resumen:'rs',dropbox:'db'};
 const ORIW={norte:'N',noreste:'NE',nordeste:'NE',este:'E',sureste:'SE',sudeste:'SE',sur:'S',suroeste:'SO',sudoeste:'SO',oeste:'O',noroeste:'NO'};
 let vgrp='acs';
