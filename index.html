@@ -134,7 +134,7 @@ function R(){
  $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink()}window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
  const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}if(p.startsWith('su.')&&$('#sut'))$('#sut').textContent=suTot(cur().su).toFixed(2);save()});
-$('#sel').addEventListener('change',e=>{D.c=+e.target.value;save();R()});
+$('#sel').addEventListener('change',e=>{D.c=+e.target.value;dr=null;save();R()});
 const pt=(s,e)=>{const q=s.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(s.getScreenCTM().inverse())};
 function plan(v,x){const S=40,es=v.es;let cx=0,cy=0,rh=0;
  es.forEach(r=>{if(r.x===undefined){const a=n(r.an)||2,l=n(r.la)||2;if(cx+a>12){cx=0;cy+=rh+1;rh=0}r.x=cx;r.y=cy;cx+=a+1;rh=Math.max(rh,l)}});
@@ -152,7 +152,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v16';
+const APPV='v18';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -176,8 +176,8 @@ async function dbxCode(code){const c=dbx();if(!c.ver)throw Error('pulsa antes el
 async function dbxTok(f){const c=dbx();if(!f&&c.at&&c.exp>Date.now())return c.at;
  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt,client_id:c.key})});
  const j=await r.json().catch(()=>({}));if(!r.ok){if(j.error=='invalid_grant'||r.status==400){dbxSet({rt:'',at:'',exp:0});setTimeout(R,50);throw Error('el acceso del equipo ha cambiado. Escribe la nueva contraseña del equipo en la pestaña Dropbox')}throw Error(j.error_description||j.error||'vuelve a conectar Dropbox')}tokSave(j);return j.access_token}
-async function dbxUp(v,b){if(navigator.onLine===false){msg('Sin conexión. Súbelo cuando tengas internet; los datos siguen guardados en el móvil.');return}
- const base=dbxDir()+'/'+fname(v),fs=pf.slice();b.disabled=true;let k=0;
+async function dbxUp(v,b,files){if(navigator.onLine===false){msg('Sin conexión. Súbelo cuando tengas internet; los datos siguen guardados en el móvil.');return}
+ const base=dbxDir()+'/'+fname(v),fs=(files||pf).slice();b.disabled=true;let k=0;
  const up=async(f,t)=>fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/octet-stream','Dropbox-API-Arg':hj({path:base+'/'+f.name,mode:'overwrite',mute:true})},body:f});
  try{let t=await dbxTok();for(const f of fs){b.textContent=`Subiendo ${++k} de ${fs.length}…`;let r=await up(f,t);if(r.status==401){t=await dbxTok(1);r=await up(f,t)}if(!r.ok){const e=await r.text().catch(()=>'');throw Error(/insufficient|scope/.test(e)?'la app de Dropbox no tiene el permiso files.content.write':e.slice(0,140)||('error '+r.status))}}
   b.textContent='✓ Subido a Dropbox';if(!b.tagName)msg('✓ Subido a Dropbox: '+base,1);setTimeout(()=>{b.disabled=false;b.textContent='Subir a Dropbox'},3000)}
@@ -233,7 +233,7 @@ async function prep(v){const tk=++pfTok,fn=fname(v),out=[],imgs=[];let cro=null;
   if(cro&&cro.png)out.push(new File([cro.png],fn+' - croquis.png',{type:'image/png'}));
   v.am.forEach((a,i)=>(a.fo||[]).forEach((u,j)=>out.push(new File([d2b(u)],`${fn} - amianto ${i+1}-${j+1}.jpg`,{type:'image/jpeg'}))))}
  catch(e){msg('No se pudo preparar el PDF: '+e.message)}
- if(tk!=pfTok)return;pf=out;const b=$('#shb');if(b){b.disabled=false;b.textContent='Subir a Dropbox'}}
+ if(tk!=pfTok)return out;pf=out;const b=$('#shb');if(b){b.disabled=false;b.textContent='Subir a Dropbox'}return out}
 let dr=null;
 function poly(r,i,c){const S=40,q=r.pts.map(p=>[p[0]*S,p[1]*S]),m=q.length;let A=0,cx=0,cy=0;
  q.forEach((a,j)=>{const b=q[(j+1)%m],k=a[0]*b[1]-b[0]*a[1];A+=k;cx+=(a[0]+b[0])*k;cy+=(a[1]+b[1])*k});
@@ -276,8 +276,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='dc'){if(dr.pts.length<3){msg('Marca al menos 3 esquinas.');return}const X=dr.pts.map(p=>p[0]),Y=dr.pts.map(p=>p[1]),x0=Math.min(...X),y0=Math.min(...Y);v.es.push({nom:dr.nom,x:x0,y:y0,an:+(Math.max(...X)-x0).toFixed(2),la:+(Math.max(...Y)-y0).toFixed(2),pts:dr.pts.map(p=>[+(p[0]-x0).toFixed(2),+(p[1]-y0).toFixed(2)])});dr=null}
  else if(a=='ar')v.es.forEach(r=>{delete r.x;delete r.y});
  else if(a=='sc'){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.toBlob(bl=>{const f=new File([bl],'croquis.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Croquis'}).catch(()=>{});else msg('Compartir imagen no está disponible en este navegador.')})};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(plan(v,1));return}
- else if(a=='nv'){D.v.push(nv());D.c=D.v.length-1;tab='g'}
- else if(a=='dv'){D.v.splice(D.c,1);if(!D.v.length)D.v.push(nv());D.c=0}
+ else if(a=='nv'){D.v.push(nv());D.c=D.v.length-1;tab='g';dr=null}
+ else if(a=='dv'){D.v.splice(D.c,1);if(!D.v.length)D.v.push(nv());D.c=0;dr=null}
  else if(a=='sh'){const t=$('#out').value,f=()=>{b.textContent='No disponible: usa Copiar';setTimeout(()=>b.textContent='Compartir',2500)};if(navigator.share){navigator.share({title:lab(v,D.c),text:t}).catch(x=>{if(!x||x.name!='AbortError')f()})}else f();return}
  else if(a=='cp'){const t=$('#out');t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(x){document.execCommand('copy')}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar resumen',1500);return}
  save();R()});
@@ -417,7 +417,7 @@ async function catRun(b,q){b.disabled=true;const t0=b.textContent;b.textContent=
   catDone(r)}
  catch(e){msg('Catastro: '+e.message)}finally{b.disabled=false;b.textContent=t0}}
 function catDone(r){const y=scrollY;R();scrollTo(0,y);msg('✓ Datos del Catastro: '+(r.done.length?r.done.join(', '):'nada nuevo (las casillas ya tenían datos)')+'. Revisa y completa el resto en la visita.',1);
- if(dbx().rt&&navigator.onLine!==false){const v=cur();prep(v).then(()=>dbxUp(v,{}))}}
+ if(dbx().rt&&navigator.onLine!==false){const v=cur();prep(v).then(fs=>dbxUp(v,{},fs))}}
 R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
