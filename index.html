@@ -126,7 +126,7 @@ function R(){
  else if(tab=='cr')h=card('Puentes térmicos',F.pt.map(f=>fld(f,v.pt[f[0]],'pt.'+f[0])).join(''))+list('cr',v);
  else if(tab=='hu')h=list(tab,v);
  else if(tab=='eq')h=EQ.map(([k,t])=>card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
- else if(tab=='es')h=card('Datos de la vivienda',F.cd.map(f=>fld(f,v.cd[f[0]],'cd.'+f[0])).join(''))+suCard(v)+(v.es.length?'<p class="sm">Estancias dibujadas en el croquis:</p>'+list('es',v)+totalEs(v):'');
+ else if(tab=='es')h=suCard(v)+(v.es.length?'<p class="sm">Estancias dibujadas en el croquis:</p>'+list('es',v)+totalEs(v):'');
  else if(tab=='cq')h=croquis(v);
  else if(tab=='db')h=dbCard(v);
  else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join(''))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
@@ -303,8 +303,7 @@ function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'
  if(tab=='g'){fl('g');fl('en')}
  else if(tab=='cr'){fl('pt');fl('cr','cr')}
  else if(tab=='hu')fl('hu','hu');
- else if(tab=='es'){fl('cd')}
- else if(tab=='am'){fl('ah');fl('am','am')}
+  else if(tab=='am'){fl('ah');fl('am','am')}
  else if(tab=='eq'){F[vgrp].forEach(f=>[...labAl(f[1]),...(SYN[vgrp+'.'+f[0]]||[])].forEach(a=>A.push({a,t:'f',pre:vgrp,f})));Object.entries(GRP).forEach(([g,ws])=>ws.forEach(a=>A.push({a,t:'g',g})))}
  if(NEWN[tab])NEWN[tab].forEach(n=>['nuevo','nueva','otro','otra','anadir','anade','agregar'].forEach(w=>A.push({a:w+' '+n,t:'n',n})));
  if(tab=='g')['buscar en catastro','buscar en el catastro','consultar catastro','consultar el catastro'].forEach(a=>A.push({a,t:'c'}));
