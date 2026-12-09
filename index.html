@@ -152,7 +152,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v18';
+const APPV='v19';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -189,7 +189,7 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 let pf=[];
 const d2b=u=>{const[a,b]=u.split(','),s=atob(b),u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i);return new Blob([u8],{type:/:(.*?);/.exec(a)[1]})};
 // ---- PDF del resumen (generado en el dispositivo, sin conexión) ----
-const PDFW={'€':'\x80','‚':'\x82','„':'\x84','…':'\x85','‘':'\x91','’':'\x92','“':'\x93','”':'\x94','•':'\x95','–':'\x96','—':'\x97','™':'\x99','✓':'\xB7'};
+const PDFW={'€':'\x80','‚':'\x82','„':'\x84','…':'\x85','‘':'\x91','’':'\x92','“':'\x93','”':'\x94','•':'\x95','–':'\x96','—':'\x97','™':'\x99','✓':'\xB7','α':'alfa'};
 const pEnc=s=>{let o='';for(const ch of String(s)){const c=ch.codePointAt(0);o+=c<128||(c>=160&&c<256)?ch:(PDFW[ch]||'?')}return o};
 const pEsc=s=>pEnc(s).replace(/[\\()]/g,'\\$&').replace(/[\r\n\t]/g,' ');
 const pB=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
