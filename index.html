@@ -75,7 +75,7 @@ const save=()=>{try{localStorage.setItem('ce3x',JSON.stringify(D));return 1}catc
 const lab=(v,i)=>v.g.nom||v.g.dir||'Visita '+(i+1);
 function fld(f,v,p){const[k,l,t,o]=f;let h;
  if(t=='c')return `<label class="ck w"><input type="checkbox" data-p="${p}"${v?' checked':''}>${l}</label>`;
- if(t=='s')h=`<select data-p="${p}"><option value=""></option>${o.map(x=>`<option${x==v?' selected':''}>${x}</option>`).join('')}</select>`;
+ if(t=='s')h=`<select data-p="${p}"><option value=""></option>${o.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
  else if(t=='a')h=`<textarea data-p="${p}" rows="2">${esc(v)}</textarea>`;
  else h=`<input data-p="${p}" type="${t=='n'?'number':t=='d'?'date':'text'}"${t=='n'?' inputmode="decimal" step="any"':''} value="${esc(v)}">`;
  return `<label${t=='n'||t=='s'||t=='d'?'':' class="w"'}>${l}${h}</label>`}
@@ -152,7 +152,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v19';
+const APPV='v20';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
