@@ -314,6 +314,27 @@ const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,o
 function wnum(s){let t=0,c=0,any=0;for(const w of s.split(/\s+/)){if(w=='y'||!w)continue;if(w=='mil'){t+=(c||1)*1000;c=0;any=1}else if(w in W1){c+=W1[w];any=1}else if(any)break}return any?t+c:null}
 function vNum(s){s=nz(s).replace(/(\d)\s*(?:coma|punto)\s*(\d)/g,'$1.$2').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/(\d)\s+(\d{3})\b/g,'$1$2');
  const m=s.match(/-?\d+(\.\d+)?/);if(m)return m[0];const p=s.split(/\s(?:coma|punto)\s/);const a=wnum(p[0]);if(a==null)return null;if(p[1]){const b=wnum(p[1]);if(b!=null)return a+'.'+b}return String(a)}
+// Convierte los números dichos con palabras a cifras dentro de un texto: «calle Mayor treinta y dos» → «calle Mayor 32»
+function wKind(v){return v==1000?'m':v>=100?'h':v>=30?'d':v>=10?'t':'u'}
+function txtNum(s){if(!s)return s;const tk=String(s).match(/[A-Za-zÀ-ÿñÑ]+|\d+|[^A-Za-zÀ-ÿñÑ\d]+/g)||[];const out=[];let i=0;
+ const isN=w=>{const k=nz(w);return k=='mil'||k in W1};
+ while(i<tk.length){if(!isN(tk[i])){out.push(tk[i]);i++;continue}
+  // recoge la serie de palabras numéricas (con «y» y espacios entre ellas)
+  let j=i,ws=[];while(j<tk.length){if(isN(tk[j])){ws.push(nz(tk[j]));j++;continue}
+   if(/^\s+$/.test(tk[j])&&j+1<tk.length&&(isN(tk[j+1])||(nz(tk[j+1])=='y'&&j+3<tk.length&&/^\s+$/.test(tk[j+2])&&isN(tk[j+3])))){j++;continue}
+   if(nz(tk[j])=='y'&&ws.length&&j+2<tk.length&&isN(tk[j+2])){ws.push('y');j++;continue}break}
+  if(ws.length==1&&/^(un|una)$/.test(ws[0])){out.push(tk[i]);i++;continue}// «una ventana»: artículo, no número
+  // agrupa en números; si una palabra no puede continuar el número, empieza otro y se escriben seguidos (teléfonos, DNI…)
+  const nums=[];let t=0,c=0,last=null,any=false;const flush=()=>{if(any)nums.push(String(t+c));t=0;c=0;last=null;any=false};
+  for(const w of ws){if(w=='y')continue;if(w=='mil'){if(last=='m'){flush()}t+=(c||1)*1000;c=0;last='m';any=true;continue}
+   const v=W1[w],k=wKind(v);let okk;
+   if(v===0)okk=false;else if(!any)okk=true;else if(last=='m')okk=true;else if(last=='h')okk=k!='h';else if(last=='d')okk=k=='u';else okk=false;
+   if(!okk)flush();if(v===0){nums.push('0');continue}c+=v;last=k;any=true}
+  flush();out.push(nums.join(''));i=j}
+ return out.join('').replace(/(\d)\s+(?:coma)\s+(\d)/gi,'$1,$2')}
+const ORD={primer:1,primero:1,primera:1,segundo:2,segunda:2,tercer:3,tercero:3,tercera:3,cuarto:4,cuarta:4,quinto:5,quinta:5,sexto:6,sexta:6,septimo:7,septima:7,octavo:8,octava:8,noveno:9,novena:9,decimo:10,decima:10};
+const ordNum=s=>s.replace(/[A-Za-zÀ-ÿ]+/g,w=>{const k=nz(w);return k in ORD?ORD[k]+(/a$/.test(k)?'ª':'º'):w}).replace(/(\d[ºª])\s+(?=\d+[ºª])/g,'$1');
+const digJoin=s=>s.replace(/(\d)[\s.\-]+(?=\d)/g,'$1');
 function vOpt(opts,val){let v=nz(val).replace(/[.,;:]/g,' ').trim();if(!v)return null;
  if(opts.includes('N')){const w=v.split(/\s+/)[0];if(ORIW[w])return ORIW[w]}
  if(/^(si|vale|afirmativo)\b/.test(v)&&opts.includes('Sí'))return 'Sí';
@@ -327,7 +348,7 @@ function vDate(s){s=nz(s);const d=new Date(),p=n=>String(n).padStart(2,'0');if(/
 function vClean(s){s=s.trim().replace(/^[\s,.;:]+/,'');let o;do{o=s;s=s.replace(/^(es|son|de|del|igual a|a|el|la|:)\s+/i,'').replace(/[\s,.;:]+$/,'').replace(/\s+(y|el|la|los|las|de)$/i,'')}while(s!=o);return s}
 function vSet(x,val){const v=cur(),f=x.f;let o,pa;
  if(x.list){if(!v[x.list].length)v[x.list].push({});const i=v[x.list].length-1;o=v[x.list][i];pa=`${x.list}.${i}.${f[0]}`}else{o=v[x.pre];pa=`${x.pre}.${f[0]}`}
- let r;if(f[2]=='c'){o[f[0]]=/^(no|sin|quit|desmarc|ningun)/.test(nz(val||''))?'':'Sí';return {ok:f[1]+(o[f[0]]?' ✓':' ✗'),pa}}if(f[2]=='n')r=vNum(val);else if(f[2]=='s')r=vOpt(x.list=='hu'&&f[0]=='cr'?crOpts(v,o.cr):f[3],val);else if(f[2]=='d')r=vDate(val);else if(/mail/.test(f[0]))r=nz(val).replace(/\s*arroba\s*/g,'@').replace(/\s*(punto|\.)\s*/g,'.').replace(/\s*(guion bajo)\s*/g,'_').replace(/\s*guion\s*/g,'-').replace(/\s+/g,'');else if(f[0]=='pdni')r=val.replace(/[\s.\-]/g,'').toUpperCase();else r=val?val[0].toUpperCase()+val.slice(1):null;
+ let r;if(f[2]=='c'){o[f[0]]=/^(no|sin|quit|desmarc|ningun)/.test(nz(val||''))?'':'Sí';return {ok:f[1]+(o[f[0]]?' ✓':' ✗'),pa}}if(f[2]=='n')r=vNum(val);else if(f[2]=='s')r=vOpt(x.list=='hu'&&f[0]=='cr'?crOpts(v,o.cr):f[3],val);else if(f[2]=='d')r=vDate(val);else if(/mail/.test(f[0]))r=nz(txtNum(val)).replace(/\s*arroba\s*/g,'@').replace(/\s*(punto|\.)\s*/g,'.').replace(/\s*(guion bajo)\s*/g,'_').replace(/\s*guion\s*/g,'-').replace(/\s+/g,'');else if(f[0]=='pdni')r=txtNum(val).replace(/[\s.\-]/g,'').toUpperCase();else if(/^(ptel|pcp|ref)$/.test(f[0])&&x.pre!='es'||f[0]=='ctel'&&!/@|arroba/.test(val))r=digJoin(txtNum(val)).toUpperCase().replace(/\s+/g,f[0]=='ref'?'':' ');else{val=txtNum(val);if(/^(dir|pdir)$/.test(f[0]))val=ordNum(val);r=val?val[0].toUpperCase()+val.slice(1):null}
  if(r==null||r==='')return {err:f[1]};o[f[0]]=r;
  if(x.pre=='cr'&&(f[0]=='lg'||f[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0)o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);return {ok:f[1],pa}}
 function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,last=null,did=0,vcat=0;
