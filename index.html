@@ -152,8 +152,8 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v21';
-const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Visitas CE3X';
+const APPV='v22';
+const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/CEE';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
 const ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
@@ -163,7 +163,16 @@ async function dbxTeam(pw){const te=new TextEncoder(),km=await crypto.subtle.imp
  dbxSet({key:DBX_KEY,rt,at:'',exp:0});await dbxTok(1)}
 const dbx=()=>{let o={};try{o=JSON.parse(localStorage.getItem(DK))||{}}catch(e){}if(!o.key)o.key=DBX_KEY;return o};
 const dbxSet=o=>{try{localStorage.setItem(DK,JSON.stringify({...dbx(),...o}))}catch(e){}};
-const dbxDir=()=>'/'+((dbx().dir||DBD).replace(/^\/+|\/+$/g,'')||'Visitas CE3X');
+const dbxDir=()=>'/'+((dbx().root||DBD).replace(/^\/+|\/+$/g,'')||'Bubis/CEE');
+// Carpeta del mes: /Bubis/CEE/<año>/<MES>/<visita>. El mes se fija la primera vez que se sube la visita y se mantiene en las siguientes subidas.
+const MES_ES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVEMBRE','DICIEMBRE'],
+ MES_ALT=[['ENERO','GENER'],['FEBRERO','FEBRER'],['MARZO','MARÇ'],['ABRIL'],['MAYO','MAIG'],['JUNIO','JUNY'],['JULIO','JULIOL'],['AGOSTO','AGOST'],['SEPTIEMBRE','SETEMBRE'],['OCTUBRE'],['NOVEMBRE','NOVIEMBRE'],['DICIEMBRE','DESEMBRE']];
+const dbxMesNow=()=>{const d=new Date();return d.getFullYear()+'/'+MES_ES[d.getMonth()]};
+const dbxMes=v=>v.dbm||dbxMesNow();
+async function dbxMesFix(v,t){if(v.dbm)return v.dbm;const d=new Date(),y=String(d.getFullYear()),al=MES_ALT[d.getMonth()];let m=MES_ES[d.getMonth()];
+ try{const r=await fetch('https://api.dropboxapi.com/2/files/list_folder',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:hj({path:dbxDir()+'/'+y})});
+  if(r.ok){const j=await r.json(),f=(j.entries||[]).find(e=>e['.tag']=='folder'&&al.includes(e.name.toUpperCase().normalize('NFC')));if(f)m=f.name}}catch(e){}
+ v.dbm=y+'/'+m;save();return v.dbm}
 const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const hj=o=>JSON.stringify(o).replace(/[\u007f-￿]/g,c=>'\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4));
 const tokSave=j=>dbxSet({at:j.access_token,exp:Date.now()+((j.expires_in||14400)-60)*1000});
@@ -177,13 +186,13 @@ async function dbxTok(f){const c=dbx();if(!f&&c.at&&c.exp>Date.now())return c.at
  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt,client_id:c.key})});
  const j=await r.json().catch(()=>({}));if(!r.ok){if(j.error=='invalid_grant'||r.status==400){dbxSet({rt:'',at:'',exp:0});setTimeout(R,50);throw Error('el acceso del equipo ha cambiado. Escribe la nueva contraseña del equipo en la pestaña Dropbox')}throw Error(j.error_description||j.error||'vuelve a conectar Dropbox')}tokSave(j);return j.access_token}
 async function dbxUp(v,b,files){if(navigator.onLine===false){msg('Sin conexión. Súbelo cuando tengas internet; los datos siguen guardados en el móvil.');return}
- const base=dbxDir()+'/'+fname(v),fs=(files||pf).slice();b.disabled=true;let k=0;
+ let base='';const fs=(files||pf).slice();b.disabled=true;let k=0;
  const up=async(f,t)=>fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/octet-stream','Dropbox-API-Arg':hj({path:base+'/'+f.name,mode:'overwrite',mute:true})},body:f});
- try{let t=await dbxTok();for(const f of fs){b.textContent=`Subiendo ${++k} de ${fs.length}…`;let r=await up(f,t);if(r.status==401){t=await dbxTok(1);r=await up(f,t)}if(!r.ok){const e=await r.text().catch(()=>'');throw Error(/insufficient|scope/.test(e)?'la app de Dropbox no tiene el permiso files.content.write':e.slice(0,140)||('error '+r.status))}}
+ try{let t=await dbxTok();base=dbxDir()+'/'+await dbxMesFix(v,t)+'/'+fname(v);for(const f of fs){b.textContent=`Subiendo ${++k} de ${fs.length}…`;let r=await up(f,t);if(r.status==401){t=await dbxTok(1);r=await up(f,t)}if(!r.ok){const e=await r.text().catch(()=>'');throw Error(/insufficient|scope/.test(e)?'la app de Dropbox no tiene el permiso files.content.write':e.slice(0,140)||('error '+r.status))}}
   b.textContent='✓ Subido a Dropbox';if(!b.tagName)msg('✓ Subido a Dropbox: '+base,1);setTimeout(()=>{b.disabled=false;b.textContent='Subir a Dropbox'},3000)}
  catch(e){msg('No se pudo subir a Dropbox: '+e.message);b.disabled=false;b.textContent='Subir a Dropbox'}}
 const dbCard=v=>{const c=dbx();
- if(c.rt)return `<section><h2>Subir a Dropbox</h2><p class="sm">Carpeta: <b>${esc(dbxDir()+'/'+fname(v))}</b></p><p class="sm">Se suben directamente el resumen en PDF (con croquis y fotos), los datos, el croquis y las fotos de amianto. Si la carpeta no existe, Dropbox la crea; si ya existe, se actualizan los archivos.</p><button id="shb" class="b p add" style="border-style:solid" data-a="dbx" disabled>Preparando archivos…</button><label>Carpeta principal en Dropbox<input data-dbx="dir" value="${esc(c.dir||DBD)}" autocomplete="off"></label><button class="b add" style="border-style:solid;margin-top:12px" data-a="dbo">Otras opciones de compartir</button><button class="b d add" style="border-style:solid" data-a="dbd" data-l="Desconectar Dropbox">Desconectar Dropbox</button></section>`;
+ if(c.rt)return `<section><h2>Subir a Dropbox</h2><p class="sm">Carpeta: <b>${esc(dbxDir()+'/'+dbxMes(v)+'/'+fname(v))}</b></p><p class="sm">Se suben directamente el resumen en PDF (con croquis y fotos), los datos, el croquis y las fotos de amianto. Si la carpeta no existe, Dropbox la crea; si ya existe, se actualizan los archivos.</p><button id="shb" class="b p add" style="border-style:solid" data-a="dbx" disabled>Preparando archivos…</button><label>Carpeta de certificados (dentro van año y mes)<input data-dbx="root" value="${esc(c.root||DBD)}" autocomplete="off"></label><button class="b add" style="border-style:solid;margin-top:12px" data-a="dbo">Otras opciones de compartir</button><button class="b d add" style="border-style:solid" data-a="dbd" data-l="Desconectar Dropbox">Desconectar Dropbox</button></section>`;
  return `<section><h2>Activar Dropbox</h2><p class="sm">Escribe la contraseña del equipo. Solo hay que hacerlo una vez en cada móvil u ordenador; después, un botón sube todo a Dropbox directamente.</p><label>Contraseña del equipo<span style="display:flex;gap:6px;margin-top:3px"><input id="dbp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:0"><button type="button" class="b" data-a="eye" aria-label="Mostrar contraseña" title="Mostrar u ocultar" style="flex:0 0 52px;font-size:20px;padding:0">👁</button></span></label><button class="b p add" style="border-style:solid;margin-top:12px" data-a="dbt">Activar</button><button class="b add" style="border-style:solid" data-a="dbo">Compartir sin activar (otras apps)</button><details><summary class="sm" style="cursor:pointer">Conectar con otra cuenta de Dropbox</summary><p class="sm">Solo hay que hacerlo una vez en cada móvil u ordenador. Después, un botón sube todo a Dropbox directamente.</p>${DBX_KEY?'':`<label>1. App key de Dropbox<input data-dbx="key" value="${esc(c.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}<a id="dba" class="b p add" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:12px;opacity:.6">${DBX_KEY?'1':'2'}. Abrir Dropbox y pulsar Permitir</a><button class="b add" style="border-style:solid" data-a="dbl">Copiar enlace (si Dropbox se queda en blanco, pégalo en Chrome o Safari)</button><label>${DBX_KEY?'2':'3'}. Copia el código que muestra Dropbox y pégalo aquí<input id="dbc" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="b p add" style="border-style:solid;margin-top:12px" data-a="dbk">${DBX_KEY?'3':'4'}. Conectar</button></details><p class="sm" style="margin:10px 0 0">Versión de la app: ${APPV}</p></section>`};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.dbx;if(k)dbxSet({[k]:e.target.value.trim()})});
 let pf=[];
