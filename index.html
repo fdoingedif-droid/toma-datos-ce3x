@@ -131,7 +131,7 @@ function R(){
  else if(tab=='db')h=dbCard(v);
  else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join(''))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
  else h=`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el croquis no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
- $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink()}window.scrollTo(0,0)}
+ $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink();dbxWho()}window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
  const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}if(p.startsWith('su.')&&$('#sut'))$('#sut').textContent=suTot(cur().su).toFixed(2);save()});
 $('#sel').addEventListener('change',e=>{D.c=+e.target.value;dr=null;save();R()});
@@ -152,16 +152,28 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v22';
+const APPV='v23';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/CEE';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
+// DBX_TV: al cambiar la cuenta del equipo se sube este número y cada dispositivo pide otra vez la contraseña del equipo.
+const DBX_TV=2;
 const ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function dbxTeam(pw){const te=new TextEncoder(),km=await crypto.subtle.importKey('raw',te.encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']),
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub64(DBX_TEAM.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
  let rt;try{rt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(DBX_TEAM.i)},key,ub64(DBX_TEAM.c)))}catch(e){throw Error('contraseña incorrecta (versión de la app '+APPV+')')}
- dbxSet({key:DBX_KEY,rt,at:'',exp:0});await dbxTok(1)}
+ dbxSet({key:DBX_KEY,rt,tv:DBX_TV,at:'',exp:0});await dbxTok(1)}
+// Genera el acceso del equipo cifrado con la contraseña del equipo a partir de la cuenta conectada en este dispositivo.
+async function dbxTeamGen(pw){const te=new TextEncoder(),c=dbx();if(!c.rt)throw Error('primero conecta la cuenta de Dropbox');
+ const km=await crypto.subtle.importKey('raw',te.encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+ try{const k0=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub64(DBX_TEAM.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(DBX_TEAM.i)},k0,ub64(DBX_TEAM.c))}catch(e){throw Error('no es la contraseña del equipo')}
+ const sa=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),b6=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:sa,iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(c.rt));
+ return 'ACCESO-EQUIPO '+JSON.stringify({s:b6(sa),i:b6(iv),c:b6(ct)})}
+async function dbxWho(){const el=$('#dbw');if(!el)return;try{const t=await dbxTok(),r=await fetch('https://api.dropboxapi.com/2/users/get_current_account',{method:'POST',headers:{Authorization:'Bearer '+t}});if(!r.ok)return;const j=await r.json();if($('#dbw'))$('#dbw').textContent=j.email||''}catch(e){}}
 const dbx=()=>{let o={};try{o=JSON.parse(localStorage.getItem(DK))||{}}catch(e){}if(!o.key)o.key=DBX_KEY;return o};
+try{const o=JSON.parse(localStorage.getItem(DK))||{};if(o.rt&&!o.own&&o.tv!==DBX_TV){o.rt='';o.at='';o.exp=0;localStorage.setItem(DK,JSON.stringify(o))}}catch(e){}
 const dbxSet=o=>{try{localStorage.setItem(DK,JSON.stringify({...dbx(),...o}))}catch(e){}};
 const dbxDir=()=>'/'+((dbx().root||DBD).replace(/^\/+|\/+$/g,'')||'Bubis/CEE');
 // Carpeta del mes: /Bubis/CEE/<año>/<MES>/<visita>. El mes se fija la primera vez que se sube la visita y se mantiene en las siguientes subidas.
@@ -181,7 +193,7 @@ async function dbxLink(){const a=$('#dba');if(!a)return;let c=dbx();if(!c.key)re
  a.href='https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:c.key,response_type:'code',code_challenge:c.ch,code_challenge_method:'S256',token_access_type:'offline'});a.style.opacity=1}
 async function dbxCode(code){const c=dbx();if(!c.ver)throw Error('pulsa antes el paso 2');
  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({code:code.trim(),grant_type:'authorization_code',code_verifier:c.ver,client_id:c.key})});
- const j=await r.json().catch(()=>({}));if(!r.ok||!j.refresh_token)throw Error(j.error_description||j.error||'código no válido o caducado');dbxSet({rt:j.refresh_token,ver:'',ch:''});tokSave(j)}
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.refresh_token)throw Error(j.error_description||j.error||'código no válido o caducado');dbxSet({rt:j.refresh_token,own:1,ver:'',ch:''});tokSave(j)}
 async function dbxTok(f){const c=dbx();if(!f&&c.at&&c.exp>Date.now())return c.at;
  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt,client_id:c.key})});
  const j=await r.json().catch(()=>({}));if(!r.ok){if(j.error=='invalid_grant'||r.status==400){dbxSet({rt:'',at:'',exp:0});setTimeout(R,50);throw Error('el acceso del equipo ha cambiado. Escribe la nueva contraseña del equipo en la pestaña Dropbox')}throw Error(j.error_description||j.error||'vuelve a conectar Dropbox')}tokSave(j);return j.access_token}
@@ -192,7 +204,7 @@ async function dbxUp(v,b,files){if(navigator.onLine===false){msg('Sin conexión.
   b.textContent='✓ Subido a Dropbox';if(!b.tagName)msg('✓ Subido a Dropbox: '+base,1);setTimeout(()=>{b.disabled=false;b.textContent='Subir a Dropbox'},3000)}
  catch(e){msg('No se pudo subir a Dropbox: '+e.message);b.disabled=false;b.textContent='Subir a Dropbox'}}
 const dbCard=v=>{const c=dbx();
- if(c.rt)return `<section><h2>Subir a Dropbox</h2><p class="sm">Carpeta: <b>${esc(dbxDir()+'/'+dbxMes(v)+'/'+fname(v))}</b></p><p class="sm">Se suben directamente el resumen en PDF (con croquis y fotos), los datos, el croquis y las fotos de amianto. Si la carpeta no existe, Dropbox la crea; si ya existe, se actualizan los archivos.</p><button id="shb" class="b p add" style="border-style:solid" data-a="dbx" disabled>Preparando archivos…</button><label>Carpeta de certificados (dentro van año y mes)<input data-dbx="root" value="${esc(c.root||DBD)}" autocomplete="off"></label><button class="b add" style="border-style:solid;margin-top:12px" data-a="dbo">Otras opciones de compartir</button><button class="b d add" style="border-style:solid" data-a="dbd" data-l="Desconectar Dropbox">Desconectar Dropbox</button></section>`;
+ if(c.rt)return `<section><h2>Subir a Dropbox</h2><p class="sm">Cuenta: <b id="dbw">…</b></p><p class="sm">Carpeta: <b>${esc(dbxDir()+'/'+dbxMes(v)+'/'+fname(v))}</b></p><p class="sm">Se suben directamente el resumen en PDF (con croquis y fotos), los datos, el croquis y las fotos de amianto. Si la carpeta no existe, Dropbox la crea; si ya existe, se actualizan los archivos.</p><button id="shb" class="b p add" style="border-style:solid" data-a="dbx" disabled>Preparando archivos…</button><label>Carpeta de certificados (dentro van año y mes)<input data-dbx="root" value="${esc(c.root||DBD)}" autocomplete="off"></label><button class="b add" style="border-style:solid;margin-top:12px" data-a="dbo">Otras opciones de compartir</button><button class="b d add" style="border-style:solid" data-a="dbd" data-l="Desconectar Dropbox">Desconectar Dropbox</button>${c.own?`<details><summary class="sm" style="cursor:pointer">Usar esta cuenta para todo el equipo</summary><label>Contraseña del equipo<input id="dbgp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="b p add" style="border-style:solid;margin-top:12px" data-a="dbg">Generar acceso del equipo</button><textarea id="dbgo" readonly hidden rows="4" style="width:100%;margin-top:8px;font-size:11px"></textarea></details>`:''}<p class="sm" style="margin:10px 0 0">Versión de la app: ${APPV}</p></section>`;
  return `<section><h2>Activar Dropbox</h2><p class="sm">Escribe la contraseña del equipo. Solo hay que hacerlo una vez en cada móvil u ordenador; después, un botón sube todo a Dropbox directamente.</p><label>Contraseña del equipo<span style="display:flex;gap:6px;margin-top:3px"><input id="dbp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:0"><button type="button" class="b" data-a="eye" aria-label="Mostrar contraseña" title="Mostrar u ocultar" style="flex:0 0 52px;font-size:20px;padding:0">👁</button></span></label><button class="b p add" style="border-style:solid;margin-top:12px" data-a="dbt">Activar</button><button class="b add" style="border-style:solid" data-a="dbo">Compartir sin activar (otras apps)</button><details><summary class="sm" style="cursor:pointer">Conectar con otra cuenta de Dropbox</summary><p class="sm">Solo hay que hacerlo una vez en cada móvil u ordenador. Después, un botón sube todo a Dropbox directamente.</p>${DBX_KEY?'':`<label>1. App key de Dropbox<input data-dbx="key" value="${esc(c.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}<a id="dba" class="b p add" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:12px;opacity:.6">${DBX_KEY?'1':'2'}. Abrir Dropbox y pulsar Permitir</a><button class="b add" style="border-style:solid" data-a="dbl">Copiar enlace (si Dropbox se queda en blanco, pégalo en Chrome o Safari)</button><label>${DBX_KEY?'2':'3'}. Copia el código que muestra Dropbox y pégalo aquí<input id="dbc" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="b p add" style="border-style:solid;margin-top:12px" data-a="dbk">${DBX_KEY?'3':'4'}. Conectar</button></details><p class="sm" style="margin:10px 0 0">Versión de la app: ${APPV}</p></section>`};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.dbx;if(k)dbxSet({[k]:e.target.value.trim()})});
 let pf=[];
@@ -271,7 +283,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='dbx'){dbxUp(v,b);return}
  else if(a=='dbl'){const h=$('#dba')&&$('#dba').href;if(!h){msg('Espera un segundo y vuelve a pulsar.');return}try{navigator.clipboard.writeText(h).then(()=>{b.textContent='Enlace copiado'},()=>msg(h))}catch(x){msg(h)}return}
  else if(a=='dbk'){const c=$('#dbc').value;if(!c.trim()){msg('Pega el código que te ha dado Dropbox.');return}b.disabled=true;b.textContent='Conectando…';dbxCode(c).then(()=>R()).catch(x=>{msg('No se pudo conectar: '+x.message);b.disabled=false;b.textContent='Conectar'});return}
- else if(a=='dbd'){dbxSet({rt:'',at:'',exp:0})}
+ else if(a=='dbd'){dbxSet({rt:'',own:0,at:'',exp:0})}
+ else if(a=='dbg'){const p=$('#dbgp').value.trim();if(!p){msg('Escribe la contraseña del equipo.');return}b.disabled=true;dbxTeamGen(p).then(t=>{$('#dbgo').value=t;$('#dbgo').hidden=false;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(x){}msg('✓ Acceso del equipo copiado. Pégaselo a Claude para publicarlo en la app.',1);b.disabled=false}).catch(x=>{msg('No se pudo generar: '+x.message);b.disabled=false});return}
  else if(a=='cat'){const q=$('#cqi').value;if(!q.trim()){msg('Escribe la dirección o la referencia catastral.');return}catRun(b,q);return}
  else if(a=='catc'){const rc=$('#cqs').value;b.disabled=true;b.textContent='Consultando…';catRC(rc).then(r=>r.choices?msg('Catastro: elige otro inmueble.'):catDone(r)).catch(x=>{msg('Catastro: '+x.message);b.disabled=false;b.textContent='Usar este inmueble'});return}
  else if(a=='eye'){const i=$('#dbp'),sh=i.type=='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁';b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');i.focus();return}
