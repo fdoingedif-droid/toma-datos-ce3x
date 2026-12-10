@@ -152,7 +152,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v23';
+const APPV='v24';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/CEE';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -173,7 +173,6 @@ async function dbxTeamGen(pw){const te=new TextEncoder(),c=dbx();if(!c.rt)throw 
  return 'ACCESO-EQUIPO '+JSON.stringify({s:b6(sa),i:b6(iv),c:b6(ct)})}
 async function dbxWho(){const el=$('#dbw');if(!el)return;try{const t=await dbxTok(),r=await fetch('https://api.dropboxapi.com/2/users/get_current_account',{method:'POST',headers:{Authorization:'Bearer '+t}});if(!r.ok)return;const j=await r.json();if($('#dbw'))$('#dbw').textContent=j.email||''}catch(e){}}
 const dbx=()=>{let o={};try{o=JSON.parse(localStorage.getItem(DK))||{}}catch(e){}if(!o.key)o.key=DBX_KEY;return o};
-try{const o=JSON.parse(localStorage.getItem(DK))||{};if(o.rt&&!o.own&&o.tv!==DBX_TV){o.rt='';o.at='';o.exp=0;localStorage.setItem(DK,JSON.stringify(o))}}catch(e){}
 const dbxSet=o=>{try{localStorage.setItem(DK,JSON.stringify({...dbx(),...o}))}catch(e){}};
 const dbxDir=()=>'/'+((dbx().root||DBD).replace(/^\/+|\/+$/g,'')||'Bubis/CEE');
 // Carpeta del mes: /Bubis/CEE/<año>/<MES>/<visita>. El mes se fija la primera vez que se sube la visita y se mantiene en las siguientes subidas.
