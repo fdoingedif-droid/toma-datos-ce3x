@@ -24,7 +24,7 @@ Funciona en Chrome, Edge y Safari y necesita conexión a internet mientras se di
 
 ## Dropbox (subida directa)
 
-La pestaña *Dropbox* sube el resumen, los datos, el croquis y las fotos a `/Bubis/CEE/<año>/<MES>/<dirección>/` (el mes es el de la primera subida de esa visita; si ya existe una carpeta del mes en castellano o catalán, se usa esa) sin pasar por el menú de compartir. Antes hay que crear una app propia de Dropbox (gratis, una sola vez):
+La pestaña *Dropbox* sube el resumen, los datos, el croquis y las fotos a `/Bubis/Visitas/<dirección>/` (todos los trabajos en la misma carpeta) sin pasar por el menú de compartir. Antes hay que crear una app propia de Dropbox (gratis, una sola vez):
 
 1. Entra en https://www.dropbox.com/developers/apps → **Create app** → *Scoped access* → *Full Dropbox* → ponle un nombre.
 2. En la pestaña **Permissions**, marca `files.content.write` y pulsa **Submit**.
