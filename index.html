@@ -330,9 +330,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(b.dataset.l&&!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.arm='';b.textContent=b.dataset.l},3000);return}
  if(b.dataset.arm){b.dataset.arm='';b.textContent=b.dataset.l}
  if(a=='tab')tab=b.dataset.t;
- else if(a=='add')v[k].push({});
- else if(a=='dup'){const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(c.fx)c.fx=[...c.fx];if(k=='es'){delete c.x;delete c.y}v[k].splice(i+1,0,c)}
- else if(a=='dl')v[k].splice(i,1);
+ else if(a=='add'||a=='dup'||a=='dl'){if(a=='add')v[k].push({});else if(a=='dl')v[k].splice(i,1);else{const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(c.fx)c.fx=[...c.fx];if(k=='es'){delete c.x;delete c.y}v[k].splice(i+1,0,c)}save();const y=scrollY;R();scrollTo(0,y);return}
  else if(a=='fd'){const o=phO(v,b.dataset.i);o.fo.splice(+b.dataset.j,1);(o.fx||[]).splice(+b.dataset.j,1)}
  else if(a=='cpn'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar nombre de carpeta',1500);return}
  else if(a=='dbx'){dbxUp(v,b);return}
