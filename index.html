@@ -38,7 +38,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;backgrou
 nav button{flex:0 0 auto;border:0;background:none;padding:10px 12px;font-size:13px;color:var(--mu);border-radius:8px}
 nav button.on{color:var(--ac);font-weight:700;background:var(--bg)}
 .sm{font-size:14px;color:var(--mu);margin:0 0 10px}
-.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ph div{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px}.rm{touch-action:none;cursor:grab}button:disabled{opacity:.6}#msg:empty{display:none}
+.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ph textarea{width:100%;margin-top:6px;font-size:13px;box-sizing:border-box}.ph div{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px}.rm{touch-action:none;cursor:grab}button:disabled{opacity:.6}#msg:empty{display:none}
 #out{min-height:55vh;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
 #mic{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:var(--on);font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}#mic.on{background:var(--dg);animation:pu 1.2s infinite}@keyframes pu{50%{transform:scale(1.08)}}#vb{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:6;background:var(--card);border:2px solid var(--ac);border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.2)}#vb b{display:block;min-height:1.2em}#vb i{display:block;color:var(--mu);font-style:normal;margin-top:4px}
 </style></head><body>
@@ -96,7 +96,9 @@ function suCard(v){const s=v.su,m2=(p,val)=>`<input style="flex:1;min-width:0" d
  +`<p class="sm" style="margin:12px 0 0;font-size:15px"><b>Total: <span id="sut">${suTot(s).toFixed(2)}</span> m²</b></p></section>`}
 const totalEs=v=>`<p class="sm">Superficie útil total: ${v.es.reduce((a,c)=>a+sp(c),0).toFixed(2)} m²</p>`;
 const crOpts=(v,c)=>{const o=v.cr.map((x,j)=>(j+1)+'. '+(x.nom||x.tipo||'Cerramiento')+(x.ori?' '+x.ori:''));if(c&&!o.includes(c))o.push(c);return o};
-function fotos(it,i){return `<div class="w"><div class="ph">${(it.fo||[]).map((s,j)=>`<div><img src="${s}" alt=""><button class="b d" data-a="fd" data-i="${i}" data-j="${j}" data-l="✕">✕</button></div>`).join('')}</div><label class="b" style="display:block;text-align:center;margin-top:8px;color:var(--ac);font-size:16px">+ Añadir foto<input type="file" accept="image/*" multiple hidden data-ph="${i}"></label></div>`}
+const FXD='Existe una tubería que contiene fibrocemento.';
+function fotos(it,i){const fo=it.fo||[];it.fx=it.fx||[];fo.forEach((_,j)=>{if(it.fx[j]==null)it.fx[j]=FXD});const pp=i=='g'?'ah':'am.'+i;
+ return `<div class="w"><div class="ph">${fo.map((s,j)=>`<div><img src="${s}" alt=""><button class="b d" data-a="fd" data-i="${i}" data-j="${j}" data-l="✕">✕</button><textarea data-p="${pp}.fx.${j}" rows="3" placeholder="Descripción de la foto">${esc(it.fx[j])}</textarea></div>`).join('')}</div><label class="b" style="display:block;text-align:center;margin-top:8px;color:var(--ac);font-size:16px">+ Añadir foto<input type="file" accept="image/*" multiple hidden data-ph="${i}"></label></div>`}
 function list(k,v){const nm=NM[k];
  return v[k].map((it,i)=>card(`${i+1}. ${esc(it.tipo||it.nom||it.elem||nm)}${k=='es'?' · '+sp(it).toFixed(2)+' m²':''}`,F[k].filter(f=>!(it.pts&&(f[0]=='an'||f[0]=='la'))).map(f=>fld(k=='hu'&&f[0]=='cr'?[f[0],f[1],'s',crOpts(v,it.cr)]:f,it[f[0]],`${k}.${i}.${f[0]}`)).join('')+(k=='am'?fotos(it,i):''),
   `<span><button class="b" data-a="dup" data-k="${k}" data-i="${i}">Copiar</button><button class="b d" data-a="dl" data-k="${k}" data-i="${i}" data-l="Borrar">Borrar</button></span>`)).join('')
@@ -113,7 +115,7 @@ function sum(v){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'').fi
  const su=v.su||{ch:[],h:[],ot:[]},sl=[];if(n(su.em))sl.push((su.emt||'E-M')+': '+su.em+' m²');if(n(su.c))sl.push('C: '+su.c+' m²');su.ch.forEach((x,i)=>n(x.m)&&sl.push('CH '+(i+1)+': '+x.m+' m²'));su.h.forEach((x,i)=>n(x.m)&&sl.push('H '+(i+1)+': '+x.m+' m²'));su.ot.forEach(x=>(n(x.m)||x.d)&&sl.push((x.d||'Otros')+': '+(x.m||0)+' m²'));
  if(sl.length)L.push('','SUPERFICIES (CÉDULA)',...sl,'Total: '+suTot(su).toFixed(2)+' m²');
  if(v.es.length||Object.keys(v.cd).length){L.push('','CÉDULA DE HABITABILIDAD');F.cd.forEach(f=>v.cd[f[0]]&&L.push(f[1]+': '+v.cd[f[0]]));v.es.forEach((c,i)=>L.push((i+1)+'. '+ln(F.es,c)+' · Superficie: '+sp(c).toFixed(2)+' m²'));L.push('Superficie útil total: '+v.es.reduce((a,c)=>a+sp(c),0).toFixed(2)+' m²')}
- if(v.am.length||v.ah.hay){L.push('','AMIANTO');v.ah.hay&&L.push('Presencia general: '+v.ah.hay);v.ah.obs&&L.push(v.ah.obs);v.am.forEach((c,i)=>L.push((i+1)+'. '+ln(F.am,c)+' · Fotos: '+(c.fo||[]).length))}
+ if(v.am.length||v.ah.hay||(v.ah.fo||[]).length){L.push('','AMIANTO');v.ah.hay&&L.push('Presencia general: '+v.ah.hay);v.ah.obs&&L.push(v.ah.obs);(v.ah.fo||[]).forEach((u,j)=>L.push('Foto '+(j+1)+': '+((v.ah.fx||[])[j]??FXD)));v.am.forEach((c,i)=>{L.push((i+1)+'. '+ln(F.am,c)+' · Fotos: '+(c.fo||[]).length);(c.fo||[]).forEach((u,j)=>L.push('Foto '+(i+1)+'.'+(j+1)+': '+((c.fx||[])[j]??FXD)))})}
  const os=[...new Set([...Object.keys(fa),...Object.keys(ha)])];
  if(os.length){L.push('','COMPROBACIÓN POR ORIENTACIÓN (revisar si la superficie de fachada incluye huecos)');
   os.forEach(o=>L.push(`${o}: fachada ${(fa[o]||0).toFixed(2)} m² · huecos ${(ha[o]||0).toFixed(2)} m²`+(fa[o]?` (${(100*(ha[o]||0)/fa[o]).toFixed(0)} %)`:'')))}
@@ -129,7 +131,7 @@ function R(){
  else if(tab=='es')h=suCard(v)+(v.es.length?'<p class="sm">Estancias dibujadas en el croquis:</p>'+list('es',v)+totalEs(v):'');
  else if(tab=='cq')h=croquis(v);
  else if(tab=='db')h=dbCard(v);
- else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join(''))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
+ else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join('')+'<p class="sm w" style="margin:8px 0 0"><b>Fotos de amianto</b></p>'+fotos(v.ah,'g'))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
  else h=`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el croquis no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
  $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink();dbxWho()}window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
@@ -147,12 +149,12 @@ document.addEventListener('pointerdown',e=>{const g=e.target.closest('.rm');if(!
 document.addEventListener('pointermove',e=>{if(!dg)return;const p=pt(dg.sv,e),sn=z=>Math.max(40,Math.round(z/4)*4),X=sn(p.x-dg.dx),Y=sn(p.y-dg.dy);dg.nx=X/40-1;dg.ny=Y/40-1;dg.g.setAttribute('transform',`translate(${X} ${Y})`)});
 document.addEventListener('touchmove',e=>{if(dg)e.preventDefault()},{passive:false});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(!dg)return;const d=dg;dg=null;if(d.nx===undefined)return;d.r.x=+d.nx.toFixed(1);d.r.y=+d.ny.toFixed(1);save();const y=scrollY;R();scrollTo(0,y)}));
-document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.ph;if(i===undefined)return;const it=cur().am[+i];it.fo=it.fo||[];
- for(const f of e.target.files){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);it.fo.push(c.toDataURL('image/jpeg',.6));if(!save()){it.fo.pop();break}}catch(x){msg('No se pudo leer la foto.')}}
+document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.ph;if(i===undefined)return;const it=i=='g'?cur().ah:cur().am[+i];it.fo=it.fo||[];it.fx=it.fx||[];
+ for(const f of e.target.files){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);it.fo.push(c.toDataURL('image/jpeg',.6));it.fx[it.fo.length-1]=FXD;if(!save()){it.fo.pop();it.fx.length=it.fo.length;break}}catch(x){msg('No se pudo leer la foto.')}}
  const y=scrollY;R();scrollTo(0,y)});
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v25';
+const APPV='v26';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/CEE';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -225,7 +227,7 @@ function pdfMake(title,sub,lines,imgs){const W=595.28,H=841.89,M=48,CW=W-2*M,pag
   const m=L.match(/^(\d+\.\s)(.*)$/);const ind=m?14:0;let first=true;
   for(const p of pWrap(m?m[2]:L,9.5,0,CW-ind)){if(first&&m){if(y<M+24)np();c+=`0.08 0.13 0.17 rg BT /F2 9.5 Tf ${M} ${(y-9.5).toFixed(2)} Td (${pEsc(m[1])}) Tj ET\n`}tx(p,9.5,0,M+ind);first=false}}
  imgs.forEach((im,i)=>{let w=CW,h=w*im.h/im.w;const mh=H-2*M-40;if(h>mh){h=mh;w=h*im.w/im.h}
-  if(y-h-30<M)np();else y-=10;tx(im.cap,11,1,M,'0.06 0.48 0.31');y-=4;c+=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${M} ${(y-h).toFixed(2)} cm /Im${i} Do Q\n`;y-=h+8});
+  const dl=im.desc?pWrap(im.desc,9.5,0,CW):[];if(y-h-30-dl.length*13<M)np();else y-=10;tx(im.cap,11,1,M,'0.06 0.48 0.31');dl.forEach(p=>tx(p,9.5,0));y-=4;c+=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${M} ${(y-h).toFixed(2)} cm /Im${i} Do Q\n`;y-=h+8});
  pages.push(c);const N=pages.length,P=[],off=[];let len=0;const add=x=>{const b=typeof x=='string'?pB(x):x;P.push(b);len+=b.length};
  const obj=(i,s,bin)=>{off[i]=len;add(`${i} 0 obj\n${s}`);if(bin){add(bin);add('\nendstream')}add('\nendobj\n')};
  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');const iB=5,pg0=iB+imgs.length;
@@ -246,11 +248,13 @@ async function croqImg(v){const im=await imgLoad('data:image/svg+xml;charset=utf
 let pfTok=0;
 async function prep(v){const tk=++pfTok,fn=fname(v),out=[],imgs=[];let cro=null;pf=[];
  try{if(v.es.length){try{cro=await croqImg(v);imgs.push(cro)}catch(e){}}
-  for(const [i,a] of v.am.entries())for(const [j,u] of (a.fo||[]).entries()){try{const im=await imgLoad(u);imgs.push({u8:d2u8(u),w:im.naturalWidth,h:im.naturalHeight,cap:`Amianto ${i+1}${a.elem?' · '+a.elem:''} · foto ${j+1}`})}catch(e){}}
+  for(const [j,u] of (v.ah.fo||[]).entries()){try{const im=await imgLoad(u);imgs.push({u8:d2u8(u),w:im.naturalWidth,h:im.naturalHeight,cap:`Amianto · foto ${j+1}`,desc:(v.ah.fx||[])[j]??FXD})}catch(e){}}
+  for(const [i,a] of v.am.entries())for(const [j,u] of (a.fo||[]).entries()){try{const im=await imgLoad(u);imgs.push({u8:d2u8(u),w:im.naturalWidth,h:im.naturalHeight,cap:`Amianto ${i+1}${a.elem?' · '+a.elem:''} · foto ${j+1}`,desc:(a.fx||[])[j]??FXD})}catch(e){}}
   const g=v.g,sub=[g.mun,g.ref?'Ref. catastral '+g.ref:'','Fecha: '+new Date().toLocaleDateString('es-ES')].filter(Boolean).join(' · ');
   out.push(new File([pdfMake('Toma de datos · '+(g.dir||g.nom||'Visita'),sub,sum(v).split('\n'),imgs)],fn+' - resumen.pdf',{type:'application/pdf'}));
   out.push(new File([JSON.stringify(v)],fn+' - datos.json',{type:'application/json'}));
   if(cro&&cro.png)out.push(new File([cro.png],fn+' - croquis.png',{type:'image/png'}));
+  (v.ah.fo||[]).forEach((u,j)=>out.push(new File([d2b(u)],`${fn} - amianto foto ${j+1}.jpg`,{type:'image/jpeg'})));
   v.am.forEach((a,i)=>(a.fo||[]).forEach((u,j)=>out.push(new File([d2b(u)],`${fn} - amianto ${i+1}-${j+1}.jpg`,{type:'image/jpeg'}))))}
  catch(e){msg('No se pudo preparar el PDF: '+e.message)}
  if(tk!=pfTok)return out;pf=out;const b=$('#shb');if(b){b.disabled=false;b.textContent='Subir a Dropbox'}return out}
@@ -275,9 +279,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(b.dataset.arm){b.dataset.arm='';b.textContent=b.dataset.l}
  if(a=='tab')tab=b.dataset.t;
  else if(a=='add')v[k].push({});
- else if(a=='dup'){const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(k=='es'){delete c.x;delete c.y}v[k].splice(i+1,0,c)}
+ else if(a=='dup'){const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(c.fx)c.fx=[...c.fx];if(k=='es'){delete c.x;delete c.y}v[k].splice(i+1,0,c)}
  else if(a=='dl')v[k].splice(i,1);
- else if(a=='fd')v.am[i].fo.splice(+b.dataset.j,1);
+ else if(a=='fd'){const o=b.dataset.i=='g'?v.ah:v.am[i];o.fo.splice(+b.dataset.j,1);(o.fx||[]).splice(+b.dataset.j,1)}
  else if(a=='cpn'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar nombre de carpeta',1500);return}
  else if(a=='dbx'){dbxUp(v,b);return}
  else if(a=='dbl'){const h=$('#dba')&&$('#dba').href;if(!h){msg('Espera un segundo y vuelve a pulsar.');return}try{navigator.clipboard.writeText(h).then(()=>{b.textContent='Enlace copiado'},()=>msg(h))}catch(x){msg(h)}return}
