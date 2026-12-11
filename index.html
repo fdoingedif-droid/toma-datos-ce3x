@@ -38,7 +38,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;backgrou
 nav button{flex:0 0 auto;border:0;background:none;padding:10px 12px;font-size:13px;color:var(--mu);border-radius:8px}
 nav button.on{color:var(--ac);font-weight:700;background:var(--bg)}
 .sm{font-size:14px;color:var(--mu);margin:0 0 10px}
-.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ph textarea{width:100%;margin-top:6px;font-size:13px;box-sizing:border-box}.ph div{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px}.rm{touch-action:none;cursor:grab}button:disabled{opacity:.6}#msg:empty{display:none}
+.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ph textarea{width:100%;margin-top:6px;font-size:13px;box-sizing:border-box}.ph div{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px}.ph button.cr{right:auto;left:4px}#cpm{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px}#cpm>div{background:var(--card);border-radius:12px;padding:12px;width:100%;max-width:560px;max-height:100%;overflow:auto}#cpm canvas{width:100%;display:block;border-radius:6px}#cpm label{display:block;font-size:13px;margin-top:6px}#cpm input{padding:0}.rm{touch-action:none;cursor:grab}button:disabled{opacity:.6}#msg:empty{display:none}
 #out{min-height:55vh;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
 #mic{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:var(--on);font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}#mic.on{background:var(--dg);animation:pu 1.2s infinite}@keyframes pu{50%{transform:scale(1.08)}}#vb{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:6;background:var(--card);border:2px solid var(--ac);border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.2)}#vb b{display:block;min-height:1.2em}#vb i{display:block;color:var(--mu);font-style:normal;margin-top:4px}
 </style></head><body>
@@ -69,7 +69,7 @@ const nv=()=>({id:Date.now(),pt:{},g:{},cr:[],hu:[],es:[],am:[],cd:{},ah:{},en:{
 let D=null,tab='g';
 try{D=JSON.parse(localStorage.getItem('ce3x'))}catch(e){}
 if(!D||!D.v||!D.v.length)D={v:[nv()],c:0};
-const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt'].forEach(k=>v[k]=v[k]||{});v.su=v.su||{emt:'E-M',ch:[{}],h:[{}],ot:[]};return v};
+const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt','ff','fe'].forEach(k=>v[k]=v[k]||{});v.su=v.su||{emt:'E-M',ch:[{}],h:[{}],ot:[]};return v};
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.style.borderColor=m.style.color=ok?'var(--ac)':'var(--dg)';if(t)setTimeout(()=>{if(m.textContent==t)m.textContent=''},ok?6000:9000)};
 const save=()=>{try{localStorage.setItem('ce3x',JSON.stringify(D));return 1}catch(e){msg('No hay espacio para guardar: borra fotos o visitas antiguas.');return 0}};
 const lab=(v,i)=>v.g.nom||v.g.dir||'Visita '+(i+1);
@@ -97,8 +97,9 @@ function suCard(v){const s=v.su,m2=(p,val)=>`<input style="flex:1;min-width:0" d
 const totalEs=v=>`<p class="sm">Superficie útil total: ${v.es.reduce((a,c)=>a+sp(c),0).toFixed(2)} m²</p>`;
 const crOpts=(v,c)=>{const o=v.cr.map((x,j)=>(j+1)+'. '+(x.nom||x.tipo||'Cerramiento')+(x.ori?' '+x.ori:''));if(c&&!o.includes(c))o.push(c);return o};
 const FXD='Existe una tubería que contiene fibrocemento.';
-function fotos(it,i){const fo=it.fo||[];it.fx=it.fx||[];fo.forEach((_,j)=>{if(it.fx[j]==null)it.fx[j]=FXD});const pp=i=='g'?'ah':'am.'+i;
- return `<div class="w"><div class="ph">${fo.map((s,j)=>`<div><img src="${s}" alt=""><button class="b d" data-a="fd" data-i="${i}" data-j="${j}" data-l="✕">✕</button><textarea data-p="${pp}.fx.${j}" rows="3" placeholder="Descripción de la foto">${esc(it.fx[j])}</textarea></div>`).join('')}</div><label class="b" style="display:block;text-align:center;margin-top:8px;color:var(--ac);font-size:16px">+ Añadir foto<input type="file" accept="image/*" multiple hidden data-ph="${i}"></label></div>`}
+const phO=(v,i)=>i=='g'?v.ah:i=='ff'?v.ff:i=='fe'?v.fe:v.am[+i],phP=i=>i=='g'?'ah':i=='ff'||i=='fe'?i:'am.'+i,phD=i=>i=='ff'?'Fachada del edificio.':i=='fe'?'Emplazamiento.':FXD;
+function fotos(it,i){const fo=it.fo||[];it.fx=it.fx||[];fo.forEach((_,j)=>{if(it.fx[j]==null)it.fx[j]=phD(i)});const pp=phP(i);
+ return `<div class="w"><div class="ph">${fo.map((s,j)=>`<div><img src="${s}" alt=""><button class="b d" data-a="fd" data-i="${i}" data-j="${j}" data-l="✕">✕</button><button class="b cr" data-a="crop" data-i="${i}" data-j="${j}">✂ Recortar</button><textarea data-p="${pp}.fx.${j}" rows="3" placeholder="Descripción de la foto">${esc(it.fx[j])}</textarea></div>`).join('')}</div><label class="b" style="display:block;text-align:center;margin-top:8px;color:var(--ac);font-size:16px">+ Añadir foto<input type="file" accept="image/*" multiple hidden data-ph="${i}"></label></div>`}
 function list(k,v){const nm=NM[k];
  return v[k].map((it,i)=>card(`${i+1}. ${esc(it.tipo||it.nom||it.elem||nm)}${k=='es'?' · '+sp(it).toFixed(2)+' m²':''}`,F[k].filter(f=>!(it.pts&&(f[0]=='an'||f[0]=='la'))).map(f=>fld(k=='hu'&&f[0]=='cr'?[f[0],f[1],'s',crOpts(v,it.cr)]:f,it[f[0]],`${k}.${i}.${f[0]}`)).join('')+(k=='am'?fotos(it,i):''),
   `<span><button class="b" data-a="dup" data-k="${k}" data-i="${i}">Copiar</button><button class="b d" data-a="dl" data-k="${k}" data-i="${i}" data-l="Borrar">Borrar</button></span>`)).join('')
@@ -115,6 +116,7 @@ function sum(v){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'').fi
  const su=v.su||{ch:[],h:[],ot:[]},sl=[];if(n(su.em))sl.push((su.emt||'E-M')+': '+su.em+' m²');if(n(su.c))sl.push('C: '+su.c+' m²');su.ch.forEach((x,i)=>n(x.m)&&sl.push('CH '+(i+1)+': '+x.m+' m²'));su.h.forEach((x,i)=>n(x.m)&&sl.push('H '+(i+1)+': '+x.m+' m²'));su.ot.forEach(x=>(n(x.m)||x.d)&&sl.push((x.d||'Otros')+': '+(x.m||0)+' m²'));
  if(sl.length)L.push('','SUPERFICIES (CÉDULA)',...sl,'Total: '+suTot(su).toFixed(2)+' m²');
  if(v.es.length||Object.keys(v.cd).length){L.push('','CÉDULA DE HABITABILIDAD');F.cd.forEach(f=>v.cd[f[0]]&&L.push(f[1]+': '+v.cd[f[0]]));v.es.forEach((c,i)=>L.push((i+1)+'. '+ln(F.es,c)+' · Superficie: '+sp(c).toFixed(2)+' m²'));L.push('Superficie útil total: '+v.es.reduce((a,c)=>a+sp(c),0).toFixed(2)+' m²')}
+ [['ff','FOTOS DE FACHADA'],['fe','EMPLAZAMIENTO']].forEach(([k,t])=>{const o=v[k]||{};if((o.fo||[]).length){L.push('',t);o.fo.forEach((u,j)=>L.push('Foto '+(j+1)+': '+((o.fx||[])[j]??phD(k))))}});
  if(v.am.length||v.ah.hay||(v.ah.fo||[]).length){L.push('','AMIANTO');v.ah.hay&&L.push('Presencia general: '+v.ah.hay);v.ah.obs&&L.push(v.ah.obs);(v.ah.fo||[]).forEach((u,j)=>L.push('Foto '+(j+1)+': '+((v.ah.fx||[])[j]??FXD)));v.am.forEach((c,i)=>{L.push((i+1)+'. '+ln(F.am,c)+' · Fotos: '+(c.fo||[]).length);(c.fo||[]).forEach((u,j)=>L.push('Foto '+(i+1)+'.'+(j+1)+': '+((c.fx||[])[j]??FXD)))})}
  const os=[...new Set([...Object.keys(fa),...Object.keys(ha)])];
  if(os.length){L.push('','COMPROBACIÓN POR ORIENTACIÓN (revisar si la superficie de fachada incluye huecos)');
@@ -124,7 +126,7 @@ function R(){
  $('#sel').innerHTML=D.v.map((v,i)=>`<option value="${i}"${i==D.c?' selected':''}>${esc(lab(v,i))}</option>`).join('');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
  const v=cur();let h='';
- if(tab=='g')h=`<section><h2>Buscar en Catastro</h2><p class="sm">Escribe la dirección con municipio y provincia, o la referencia catastral. Rellena las casillas vacías de Datos generales${dbx().rt?' y sube la visita a Dropbox':''}.</p><input id="cqi" placeholder="Av. Canal 142 1º 3ª, El Prat de Llobregat, Barcelona" value="${esc(v.g.ref||[v.g.dir,v.g.mun,v.g.prov].filter(Boolean).join(', '))}" autocomplete="off"><button class="b p add" style="border-style:solid;margin-top:10px;margin-bottom:0" data-a="cat">Buscar en Catastro</button><div id="cqr"></div></section>`+card('Datos generales',F.g.map(f=>fld(f,v.g[f[0]],'g.'+f[0])).join(''))+card('Propietario y encargo',F.en.map(f=>fld(f,v.en[f[0]],'en.'+f[0])).join(''));
+ if(tab=='g')h=`<section><h2>Buscar en Catastro</h2><p class="sm">Escribe la dirección con municipio y provincia, o la referencia catastral. Rellena las casillas vacías de Datos generales${dbx().rt?' y sube la visita a Dropbox':''}.</p><input id="cqi" placeholder="Av. Canal 142 1º 3ª, El Prat de Llobregat, Barcelona" value="${esc(v.g.ref||[v.g.dir,v.g.mun,v.g.prov].filter(Boolean).join(', '))}" autocomplete="off"><button class="b p add" style="border-style:solid;margin-top:10px;margin-bottom:0" data-a="cat">Buscar en Catastro</button><div id="cqr"></div></section>`+card('Datos generales',F.g.map(f=>fld(f,v.g[f[0]],'g.'+f[0])).join(''))+card('Propietario y encargo',F.en.map(f=>fld(f,v.en[f[0]],'en.'+f[0])).join(''))+fotoCards(v);
  else if(tab=='cr')h=card('Puentes térmicos',F.pt.map(f=>fld(f,v.pt[f[0]],'pt.'+f[0])).join(''))+list('cr',v);
  else if(tab=='hu')h=list(tab,v);
  else if(tab=='eq')h=EQ.map(([k,t])=>card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
@@ -149,12 +151,57 @@ document.addEventListener('pointerdown',e=>{const g=e.target.closest('.rm');if(!
 document.addEventListener('pointermove',e=>{if(!dg)return;const p=pt(dg.sv,e),sn=z=>Math.max(40,Math.round(z/4)*4),X=sn(p.x-dg.dx),Y=sn(p.y-dg.dy);dg.nx=X/40-1;dg.ny=Y/40-1;dg.g.setAttribute('transform',`translate(${X} ${Y})`)});
 document.addEventListener('touchmove',e=>{if(dg)e.preventDefault()},{passive:false});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(!dg)return;const d=dg;dg=null;if(d.nx===undefined)return;d.r.x=+d.nx.toFixed(1);d.r.y=+d.ny.toFixed(1);save();const y=scrollY;R();scrollTo(0,y)}));
-document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.ph;if(i===undefined)return;const it=i=='g'?cur().ah:cur().am[+i];it.fo=it.fo||[];it.fx=it.fx||[];
- for(const f of e.target.files){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);it.fo.push(c.toDataURL('image/jpeg',.6));it.fx[it.fo.length-1]=FXD;if(!save()){it.fo.pop();it.fx.length=it.fo.length;break}}catch(x){msg('No se pudo leer la foto.')}}
+document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.ph;if(i===undefined)return;const it=phO(cur(),i);it.fo=it.fo||[];it.fx=it.fx||[];const mx=i=='ff'||i=='fe'?1400:800;
+ for(const f of e.target.files){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);it.fo.push(c.toDataURL('image/jpeg',.6));it.fx[it.fo.length-1]=phD(i);if(!save()){it.fo.pop();it.fx.length=it.fo.length;break}}catch(x){msg('No se pudo leer la foto.')}}
  const y=scrollY;R();scrollTo(0,y)});
+// --- Fachada y emplazamiento ---
+const CC='https://ovc.catastro.meh.es/OVCServWeb/OVCWcfCallejero/COVCCoordenadas.svc/json/Consulta_CPMRC';
+function fotoCards(v){const rc=(v.g.ref||'').replace(/\s/g,''),q=[v.g.dir,v.g.mun,v.g.prov].filter(Boolean).join(', '),gm=v.g.lat?`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${v.g.lat},${v.g.lon}`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q||rc);
+ return `<section><h2>Fotos de fachada</h2><p class="sm">Trae la foto oficial del Catastro, o abre Google Maps (Street View), haz una captura de pantalla de la fachada y añádela. Con ✂ Recortar dejas solo el edificio y quitas lo de alrededor.</p><button class="b p add" style="border-style:solid;color:var(--on);margin:0 0 8px" data-a="fcat">Traer foto de fachada del Catastro</button><a class="b add" style="display:block;text-align:center;border-style:solid;margin:0 0 4px;text-decoration:none;color:var(--ac)" href="${esc(gm)}" target="_blank" rel="noopener">Abrir Google Maps / Street View</a>${fotos(v.ff,'ff')}</section>`
+ +`<section><h2>Emplazamiento (escala 1:1000)</h2><p class="sm">Genera dos planos centrados en la parcela: ortofoto con el parcelario y plano catastral. En el PDF (A4) quedan a escala 1:1000 y llevan barra de escala y norte. Necesita la referencia catastral.</p><button class="b p add" style="border-style:solid;color:var(--on);margin:0 0 4px" data-a="emp">Generar emplazamiento 1:1000</button>${fotos(v.fe,'fe')}</section>`}
+function rc14(){const rc=(cur().g.ref||'').replace(/\s/g,'').toUpperCase();if(rc.length<14)throw Error('falta la referencia catastral: usa antes «Buscar en Catastro»');return rc.slice(0,14)}
+async function getBlobImg(url,what){let r;try{r=await fetch(url)}catch(e){throw Error('no se pudo descargar '+what+' (sin conexión o servicio bloqueado)')}if(!r.ok)throw Error(what+' no disponible ('+r.status+')');const b=await r.blob();if(b.size<200||!/^image\//.test(b.type||'image/'))throw Error('no hay '+what);const u=URL.createObjectURL(b);try{const im=await imgLoad(u);return im}finally{setTimeout(()=>URL.revokeObjectURL(u),5000)}}
+function addPh(k,url,desc){const o=cur()[k];o.fo=o.fo||[];o.fx=o.fx||[];o.fo.push(url);o.fx[o.fo.length-1]=desc;if(!save()){o.fo.pop();o.fx.length=o.fo.length;return 0}return 1}
+async function fachCat(b){const t0=b.textContent;b.disabled=true;b.textContent='Descargando…';
+ try{const rc=rc14(),im=await getBlobImg('https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral='+rc,'la foto de fachada del Catastro');
+  const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*s;c.height=im.naturalHeight*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  if(addPh('ff',c.toDataURL('image/jpeg',.8),'Fachada del edificio (foto del Catastro).'))msg('✓ Foto de fachada añadida. Usa ✂ Recortar si quieres dejar solo el edificio.',1)}
+ catch(e){msg('Fachada: '+e.message+'. Usa Google Maps y añade una captura.')}
+ b.disabled=false;b.textContent=t0;const y=scrollY;R();scrollTo(0,y)}
+function findXY(o){if(!o||typeof o!='object')return null;if(o.xcen!=null&&o.ycen!=null)return {x:+o.xcen,y:+o.ycen};for(const k in o){const r=findXY(o[k]);if(r)return r}return null}
+async function catLL(rc){let j;try{j=await (await fetch(CC+'?'+new URLSearchParams({SRS:'EPSG:4326',RefCat:rc}))).json()}catch(e){throw Error('no hay conexión con el Catastro')}const p=findXY(j);if(!p||!p.x)throw Error('el Catastro no devuelve coordenadas para '+rc);return {lon:p.x,lat:p.y}}
+async function empGen(b){const t0=b.textContent;b.disabled=true;b.textContent='Generando planos…';
+ try{const rc=rc14(),ll=await catLL(rc),v=cur();v.g.lat=ll.lat.toFixed(6);v.g.lon=ll.lon.toFixed(6);save();
+  // A4: la imagen ocupa 176 mm de ancho en el PDF -> 176 m de terreno a 1:1000
+  const GW=176,GH=132,PX=6,W=GW*PX,H=GH*PX,dx=GW/2/(111320*Math.cos(ll.lat*Math.PI/180)),dy=GH/2/110574,bb=[ll.lon-dx,ll.lat-dy,ll.lon+dx,ll.lat+dy].map(z=>z.toFixed(7)).join(',');
+  const wms=(base,lay,fmt,tr)=>base+'?'+new URLSearchParams({SERVICE:'WMS',VERSION:'1.1.1',REQUEST:'GetMap',LAYERS:lay,STYLES:'',SRS:'EPSG:4326',BBOX:bb,WIDTH:W,HEIGHT:H,FORMAT:fmt,...(tr?{TRANSPARENT:'TRUE'}:{})});
+  const ort=wms('https://www.ign.es/wms-inspire/pnoa-ma','OI.OrthoimageCoverage','image/jpeg'),cat=wms('https://ovc.catastro.meh.es/Cartografia/WMS/ServidorWMS.aspx','Catastro','image/png',1);
+  const [io,ic]=await Promise.allSettled([getBlobImg(ort,'la ortofoto del IGN'),getBlobImg(cat,'el plano del Catastro')]);
+  if(io.status!='fulfilled'&&ic.status!='fulfilled')throw Error(io.reason.message+'; '+ic.reason.message);
+  const deco=(x,dark)=>{const fg=dark?'#fff':'#14202b',bg=dark?'rgba(0,0,0,.55)':'rgba(255,255,255,.85)';
+   x.strokeStyle='#e0262b';x.lineWidth=4;x.beginPath();x.arc(W/2,H/2,22,0,7);x.stroke();x.beginPath();x.moveTo(W/2-34,H/2);x.lineTo(W/2-12,H/2);x.moveTo(W/2+12,H/2);x.lineTo(W/2+34,H/2);x.moveTo(W/2,H/2-34);x.lineTo(W/2,H/2-12);x.moveTo(W/2,H/2+12);x.lineTo(W/2,H/2+34);x.stroke();
+   x.fillStyle=bg;x.fillRect(16,H-70,50*PX+40,54);for(let k=0;k<5;k++){x.fillStyle=k%2?bg:fg;x.fillRect(36+k*10*PX,H-44,10*PX,10)}x.strokeStyle=fg;x.lineWidth=1.5;x.strokeRect(36,H-44,50*PX,10);x.fillStyle=fg;x.font='600 18px system-ui,sans-serif';x.fillText('0',31,H-50);x.fillText('50 m',36+50*PX-22,H-50);x.font='15px system-ui,sans-serif';x.fillText('Escala 1:1000 en A4',36,H-22);
+   x.fillStyle=bg;x.fillRect(W-70,16,54,74);x.fillStyle=fg;x.beginPath();x.moveTo(W-43,26);x.lineTo(W-57,62);x.lineTo(W-43,54);x.lineTo(W-29,62);x.closePath();x.fill();x.font='700 20px system-ui,sans-serif';x.fillText('N',W-50,84)};
+  const mk=(layers,dark)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);layers.forEach(im=>x.drawImage(im,0,0,W,H));deco(x,dark);return c.toDataURL('image/jpeg',.8)};
+  let n=0;const dir=[v.g.dir,v.g.mun].filter(Boolean).join(', ');
+  if(io.status=='fulfilled'&&addPh('fe',mk([io.value,...(ic.status=='fulfilled'?[ic.value]:[])],1),`Emplazamiento sobre ortofoto (PNOA, IGN)${ic.status=='fulfilled'?' con parcelario catastral':''}. ${dir}. Escala aprox. 1:1000.`))n++;
+  if(ic.status=='fulfilled'&&addPh('fe',mk([ic.value],0),`Plano catastral de emplazamiento. ${dir}. Ref. catastral ${rc}. Escala aprox. 1:1000.`))n++;
+  msg(n?'✓ Emplazamiento generado ('+n+' plano'+(n>1?'s':'')+').'+(io.status!='fulfilled'?' La ortofoto no se pudo descargar.':ic.status!='fulfilled'?' El plano del Catastro no se pudo descargar.':''):'No hay espacio para guardar los planos.',n>0)}
+ catch(e){msg('Emplazamiento: '+e.message)}
+ b.disabled=false;b.textContent=t0;const y=scrollY;R();scrollTo(0,y)}
+let cpS=null;
+function cropOpen(i,j){const o=phO(cur(),i);if(!o||!o.fo||!o.fo[j])return;imgLoad(o.fo[j]).then(im=>{cpS={i,j,im,l:0,r:0,t:0,b:0};
+ const d=document.createElement('div');d.id='cpm';d.innerHTML=`<div><b>Recortar foto</b><p class="sm" style="margin:4px 0 8px">Mueve los controles para dejar solo el edificio.</p><canvas id="cpc"></canvas>${[['l','Izquierda'],['r','Derecha'],['t','Arriba'],['b','Abajo']].map(([k,t])=>`<label>${t}<input type="range" min="0" max="45" value="0" data-cp="${k}"></label>`).join('')}<div style="display:flex;gap:8px;margin-top:12px"><button class="b" style="flex:1" data-a="cpx">Cancelar</button><button class="b p" style="flex:1;color:var(--on)" data-a="cpok">Aplicar recorte</button></div></div>`;
+ document.body.appendChild(d);cropDraw()})}
+function cropDraw(){const c=$('#cpc'),S=cpS;if(!c||!S)return;const im=S.im,w=im.naturalWidth,h=im.naturalHeight;c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const L=w*S.l/100,R2=w*(1-S.r/100),T=h*S.t/100,B=h*(1-S.b/100);x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,w,T);x.fillRect(0,B,w,h-B);x.fillRect(0,T,L,B-T);x.fillRect(R2,T,w-R2,B-T);x.strokeStyle='#3fc88c';x.lineWidth=Math.max(2,w/250);x.strokeRect(L,T,R2-L,B-T)}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.cp;if(k&&cpS){cpS[k]=+e.target.value;cropDraw()}});
+function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=im.naturalHeight,L=Math.round(w*S.l/100),T=Math.round(h*S.t/100),cw=Math.round(w*(1-S.r/100))-L,ch=Math.round(h*(1-S.b/100))-T;
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(im,L,T,cw,ch,0,0,cw,ch);const o=phO(cur(),S.i),old=o.fo[S.j];o.fo[S.j]=c.toDataURL('image/jpeg',.8);if(!save())o.fo[S.j]=old;
+ $('#cpm').remove();cpS=null;const y=scrollY;R();scrollTo(0,y)}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v26';
+const APPV='v27';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/CEE';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -247,13 +294,16 @@ async function croqImg(v){const im=await imgLoad('data:image/svg+xml;charset=utf
  const png=await new Promise(r=>c.toBlob(r,'image/png'));return {u8:d2u8(c.toDataURL('image/jpeg',.9)),w:c.width,h:c.height,png,cap:'Croquis'}}
 let pfTok=0;
 async function prep(v){const tk=++pfTok,fn=fname(v),out=[],imgs=[];let cro=null;pf=[];
- try{if(v.es.length){try{cro=await croqImg(v);imgs.push(cro)}catch(e){}}
+ try{
+  for(const [k,t] of [['ff','Fachada'],['fe','Emplazamiento']])for(const [j,u] of ((v[k]||{}).fo||[]).entries()){try{const im=await imgLoad(u);imgs.push({u8:d2u8(u),w:im.naturalWidth,h:im.naturalHeight,cap:`${t} · foto ${j+1}`,desc:(v[k].fx||[])[j]??phD(k)})}catch(e){}}
   for(const [j,u] of (v.ah.fo||[]).entries()){try{const im=await imgLoad(u);imgs.push({u8:d2u8(u),w:im.naturalWidth,h:im.naturalHeight,cap:`Amianto · foto ${j+1}`,desc:(v.ah.fx||[])[j]??FXD})}catch(e){}}
   for(const [i,a] of v.am.entries())for(const [j,u] of (a.fo||[]).entries()){try{const im=await imgLoad(u);imgs.push({u8:d2u8(u),w:im.naturalWidth,h:im.naturalHeight,cap:`Amianto ${i+1}${a.elem?' · '+a.elem:''} · foto ${j+1}`,desc:(a.fx||[])[j]??FXD})}catch(e){}}
+  if(v.es.length){try{cro=await croqImg(v);imgs.splice(((v.ff||{}).fo||[]).length+((v.fe||{}).fo||[]).length,0,cro)}catch(e){}}
   const g=v.g,sub=[g.mun,g.ref?'Ref. catastral '+g.ref:'','Fecha: '+new Date().toLocaleDateString('es-ES')].filter(Boolean).join(' · ');
   out.push(new File([pdfMake('Toma de datos · '+(g.dir||g.nom||'Visita'),sub,sum(v).split('\n'),imgs)],fn+' - resumen.pdf',{type:'application/pdf'}));
   out.push(new File([JSON.stringify(v)],fn+' - datos.json',{type:'application/json'}));
   if(cro&&cro.png)out.push(new File([cro.png],fn+' - croquis.png',{type:'image/png'}));
+  [['ff','fachada'],['fe','emplazamiento']].forEach(([k,t])=>((v[k]||{}).fo||[]).forEach((u,j)=>out.push(new File([d2b(u)],`${fn} - ${t} ${j+1}.jpg`,{type:'image/jpeg'}))));
   (v.ah.fo||[]).forEach((u,j)=>out.push(new File([d2b(u)],`${fn} - amianto foto ${j+1}.jpg`,{type:'image/jpeg'})));
   v.am.forEach((a,i)=>(a.fo||[]).forEach((u,j)=>out.push(new File([d2b(u)],`${fn} - amianto ${i+1}-${j+1}.jpg`,{type:'image/jpeg'}))))}
  catch(e){msg('No se pudo preparar el PDF: '+e.message)}
@@ -281,13 +331,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='add')v[k].push({});
  else if(a=='dup'){const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(c.fx)c.fx=[...c.fx];if(k=='es'){delete c.x;delete c.y}v[k].splice(i+1,0,c)}
  else if(a=='dl')v[k].splice(i,1);
- else if(a=='fd'){const o=b.dataset.i=='g'?v.ah:v.am[i];o.fo.splice(+b.dataset.j,1);(o.fx||[]).splice(+b.dataset.j,1)}
+ else if(a=='fd'){const o=phO(v,b.dataset.i);o.fo.splice(+b.dataset.j,1);(o.fx||[]).splice(+b.dataset.j,1)}
  else if(a=='cpn'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar nombre de carpeta',1500);return}
  else if(a=='dbx'){dbxUp(v,b);return}
  else if(a=='dbl'){const h=$('#dba')&&$('#dba').href;if(!h){msg('Espera un segundo y vuelve a pulsar.');return}try{navigator.clipboard.writeText(h).then(()=>{b.textContent='Enlace copiado'},()=>msg(h))}catch(x){msg(h)}return}
  else if(a=='dbk'){const c=$('#dbc').value;if(!c.trim()){msg('Pega el código que te ha dado Dropbox.');return}b.disabled=true;b.textContent='Conectando…';dbxCode(c).then(()=>R()).catch(x=>{msg('No se pudo conectar: '+x.message);b.disabled=false;b.textContent='Conectar'});return}
  else if(a=='dbd'){dbxSet({rt:'',own:0,at:'',exp:0})}
  else if(a=='dbg'){const p=$('#dbgp').value.trim();if(!p){msg('Escribe la contraseña del equipo.');return}b.disabled=true;dbxTeamGen(p).then(t=>{$('#dbgo').value=t;$('#dbgo').hidden=false;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(x){}msg('✓ Acceso del equipo copiado. Pégaselo a Claude para publicarlo en la app.',1);b.disabled=false}).catch(x=>{msg('No se pudo generar: '+x.message);b.disabled=false});return}
+ else if(a=='crop'){cropOpen(b.dataset.i,+b.dataset.j);return}
+ else if(a=='cpok'){cropApply();return}
+ else if(a=='cpx'){$('#cpm').remove();cpS=null;return}
+ else if(a=='fcat'){fachCat(b);return}
+ else if(a=='emp'){empGen(b);return}
  else if(a=='cat'){const q=$('#cqi').value;if(!q.trim()){msg('Escribe la dirección o la referencia catastral.');return}catRun(b,q);return}
  else if(a=='catc'){const rc=$('#cqs').value;b.disabled=true;b.textContent='Consultando…';catRC(rc).then(r=>r.choices?msg('Catastro: elige otro inmueble.'):catDone(r)).catch(x=>{msg('Catastro: '+x.message);b.disabled=false;b.textContent='Usar este inmueble'});return}
  else if(a=='eye'){const i=$('#dbp'),sh=i.type=='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁';b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');i.focus();return}
