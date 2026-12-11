@@ -40,7 +40,7 @@ nav button.on{color:var(--ac);font-weight:700;background:var(--bg)}
 .sm{font-size:14px;color:var(--mu);margin:0 0 10px}
 .ph{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ph textarea{width:100%;margin-top:6px;font-size:13px;box-sizing:border-box}.ph div{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px}.ph button.cr{right:auto;left:4px}#cpm{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px}#cpm>div{background:var(--card);border-radius:12px;padding:12px;width:100%;max-width:560px;max-height:100%;overflow:auto}#cpm canvas{width:100%;display:block;border-radius:6px}#cpm label{display:block;font-size:13px;margin-top:6px}#cpm input{padding:0}.rm{touch-action:none;cursor:grab}button:disabled{opacity:.6}#msg:empty{display:none}
 #out{min-height:55vh;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
-#mic{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:var(--on);font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}#mic.on{background:var(--dg);animation:pu 1.2s infinite}@keyframes pu{50%{transform:scale(1.08)}}#vb{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:6;background:var(--card);border:2px solid var(--ac);border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.2)}#vb b{display:block;min-height:1.2em}#vb i{display:block;color:var(--mu);font-style:normal;margin-top:4px}
+#mic{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:var(--on);font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}#mic.on{background:var(--dg);animation:pu 1.2s infinite}#cqm{font-size:20px;padding:8px 12px;flex:none}#cqm.on{background:var(--dg);color:#fff;border-color:var(--dg);animation:pu 1.2s infinite}@keyframes pu{50%{transform:scale(1.08)}}#vb{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:6;background:var(--card);border:2px solid var(--ac);border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.2)}#vb b{display:block;min-height:1.2em}#vb i{display:block;color:var(--mu);font-style:normal;margin-top:4px}
 </style></head><body>
 <header><select id="sel"></select><button class="b p" data-a="nv">Nueva</button><button class="b d" data-a="dv" data-l="Borrar">Borrar</button></header>
 <div id="msg" style="position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--dg);color:var(--dg)"></div><main id="m"></main>
@@ -126,7 +126,7 @@ function R(){
  $('#sel').innerHTML=D.v.map((v,i)=>`<option value="${i}"${i==D.c?' selected':''}>${esc(lab(v,i))}</option>`).join('');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
  const v=cur();let h='';
- if(tab=='g')h=`<section><h2>Buscar en Catastro</h2><p class="sm">Escribe la dirección con municipio y provincia, o la referencia catastral. Rellena las casillas vacías de Datos generales${dbx().rt?' y sube la visita a Dropbox':''}.</p><input id="cqi" placeholder="Av. Canal 142 1º 3ª, El Prat de Llobregat, Barcelona" value="${esc(v.g.ref||[v.g.dir,v.g.mun,v.g.prov].filter(Boolean).join(', '))}" autocomplete="off"><button class="b p add" style="border-style:solid;margin-top:10px;margin-bottom:0" data-a="cat">Buscar en Catastro</button><div id="cqr"></div></section>`+card('Datos generales',F.g.map(f=>fld(f,v.g[f[0]],'g.'+f[0])).join(''))+card('Propietario y encargo',F.en.map(f=>fld(f,v.en[f[0]],'en.'+f[0])).join(''))+fotoCards(v);
+ if(tab=='g')h=`<section><h2>Buscar en Catastro</h2><p class="sm">Escribe la dirección con municipio y provincia, o la referencia catastral, o pulsa 🎤 y díctala («avenida Canal 142 primero tercera El Prat de Llobregat Barcelona»; si acabas con «buscar», busca sola). Rellena las casillas vacías de Datos generales${dbx().rt?' y sube la visita a Dropbox':''}.</p><div style="display:flex;gap:8px;align-items:center"><input id="cqi" style="flex:1;min-width:0" placeholder="Av. Canal 142 1º 3ª, El Prat de Llobregat, Barcelona" value="${esc(cqD.has(v)?cqD.get(v):(v.g.ref||[v.g.dir,v.g.mun,v.g.prov].filter(Boolean).join(', ')))}" autocomplete="off"><button class="b${cqRec?' on':''}" id="cqm" data-a="cqmic" aria-label="Dictar dirección" title="Dictar dirección">🎤</button></div><button class="b p add" style="border-style:solid;margin-top:10px;margin-bottom:0" data-a="cat">Buscar en Catastro</button><div id="cqr"></div></section>`+card('Datos generales',F.g.map(f=>fld(f,v.g[f[0]],'g.'+f[0])).join(''))+card('Propietario y encargo',F.en.map(f=>fld(f,v.en[f[0]],'en.'+f[0])).join(''))+fotoCards(v);
  else if(tab=='cr')h=card('Puentes térmicos',F.pt.map(f=>fld(f,v.pt[f[0]],'pt.'+f[0])).join(''))+list('cr',v);
  else if(tab=='hu')h=list(tab,v);
  else if(tab=='eq')h=EQ.map(([k,t])=>card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
@@ -343,6 +343,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='cpx'){$('#cpm').remove();cpS=null;return}
  else if(a=='fcat'){fachCat(b);return}
  else if(a=='emp'){empGen(b);return}
+ else if(a=='cqmic'){cqDict();return}
  else if(a=='cat'){const q=$('#cqi').value;if(!q.trim()){msg('Escribe la dirección o la referencia catastral.');return}catRun(b,q);return}
  else if(a=='catc'){const rc=$('#cqs').value;b.disabled=true;b.textContent='Consultando…';catRC(rc).then(r=>r.choices?msg('Catastro: elige otro inmueble.'):catDone(r)).catch(x=>{msg('Catastro: '+x.message);b.disabled=false;b.textContent='Usar este inmueble'});return}
  else if(a=='eye'){const i=$('#dbp'),sh=i.type=='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁';b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');i.focus();return}
@@ -386,7 +387,7 @@ function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'
   else if(tab=='am'){fl('ah');fl('am','am')}
  else if(tab=='eq'){F[vgrp].forEach(f=>[...labAl(f[1]),...(SYN[vgrp+'.'+f[0]]||[])].forEach(a=>A.push({a,t:'f',pre:vgrp,f})));Object.entries(GRP).forEach(([g,ws])=>ws.forEach(a=>A.push({a,t:'g',g})))}
  if(NEWN[tab])NEWN[tab].forEach(n=>['nuevo','nueva','otro','otra','anadir','anade','agregar'].forEach(w=>A.push({a:w+' '+n,t:'n',n})));
- if(tab=='g')['buscar en catastro','buscar en el catastro','consultar catastro','consultar el catastro'].forEach(a=>A.push({a,t:'c'}));
+ if(tab=='g'){['buscar en catastro','buscar en el catastro','consultar catastro','consultar el catastro'].forEach(a=>A.push({a,t:'c'}));['direccion para catastro','direccion para el catastro','direccion del catastro','direccion de catastro','direccion catastro','direccion para buscar'].forEach(a=>A.push({a,t:'cq'}))}
  Object.entries(TABN).forEach(([n,t])=>['pestana ','ir a ','ve a ','vamos a '].forEach(w=>A.push({a:w+n,t:'t',tab:t})));
  return A.sort((x,y)=>y.a.length-x.a.length)}
 function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L]))return {i,e:i+L,x}}}return null}
@@ -435,7 +436,9 @@ function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,la
  while(pos<N.length){const A=vAliases(),m=vFind(N,pos,A);if(!m)break;const x=m.x;
   if(x.t=='t'){tab=x.tab;did=1;pos=m.e;R();continue}
   if(x.t=='g'){vgrp=x.g;pos=m.e;continue}
-  if(x.t=='c'){vcat=1;did=1;ok.push('Buscar en Catastro');pos=m.e;continue}
+  if(x.t=='c'||x.t=='cq'){const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,tl=cqTail(vClean(O.slice(m.e,end).join('')));
+   if(tl.t){cqD.set(cur(),cqFmt(tl.t));did=1;ok.push('Dirección para Catastro: '+cqD.get(cur()))}
+   if(x.t=='c'||tl.go){vcat=1;did=1;ok.push('Buscar en Catastro')}pos=end;continue}
   if(x.t=='n'){const v=cur(),it={};v[tab].push(it);did=1;const fk={cr:'tipo',hu:'tipo',es:'nom',am:'elem'}[tab],fd=F[tab].find(f=>f[0]==fk),op=vOpt(fd[3],x.n);if(op&&x.n!='hueco'&&x.n!='elemento'&&x.n!='estancia'&&x.n!='habitacion')it[fk]=op;ok.push('Añadido '+NM[tab].toLowerCase());pos=m.e;continue}
   const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,val=vClean(O.slice(m.e,end).join(''));
   if(val||x.f[2]=='c'){const r=vSet(x,val);if(r.ok){ok.push(r.ok);last=r.pa;did=1}else bad.push(r.err)}
@@ -452,8 +455,42 @@ function vToggle(){if(von){von=false;try{rec.stop()}catch(e){}$('#mic').classLis
  rec.onend=()=>{if(von)setTimeout(()=>{try{rec.start()}catch(e){}},250)};
  try{rec.start()}catch(e){msg('No se pudo iniciar el dictado.');return}
  von=true;$('#mic').classList.add('on');$('#vb').hidden=false;$('#vb').querySelector('b').textContent='';
- vInfo(tab=='eq'?'Di el grupo y luego las casillas: «calefacción, equipo caldera de condensación, potencia 24». Grupo actual: '+EQ.find(e=>e[0]==vgrp)[1]:'Di la casilla y su valor: «dirección calle Mayor 5, año de construcción 1975». «Nueva ventana» añade otro. «Ir a huecos» cambia de pestaña.')}
+ vInfo(tab=='eq'?'Di el grupo y luego las casillas: «calefacción, equipo caldera de condensación, potencia 24». Grupo actual: '+EQ.find(e=>e[0]==vgrp)[1]:'Di la casilla y su valor: «dirección calle Mayor 5, año de construcción 1975». «Nueva ventana» añade otro. «Ir a huecos» cambia de pestaña.'+(tab=='g'?' «Buscar en Catastro calle Mayor 5 Sabadell Barcelona» busca esa dirección.':''))}
 document.addEventListener('click',e=>{if(e.target.closest('#mic'))vToggle()});
+// ---- Dirección de «Buscar en Catastro» por voz ----
+const cqD=new WeakMap();let cqRec=null;// borrador de la dirección de búsqueda (por visita)
+document.addEventListener('input',e=>{if(e.target.id=='cqi')cqD.set(cur(),e.target.value)});
+const PROVS=['santa cruz de tenerife','ciudad real','illes balears','islas baleares','las palmas','la rioja','a coruna','la coruna','alava','araba','albacete','alicante','alacant','almeria','asturias','avila','badajoz','baleares','barcelona','bizkaia','vizcaya','burgos','caceres','cadiz','cantabria','castellon','castello','ceuta','cordoba','cuenca','gipuzkoa','guipuzcoa','girona','gerona','granada','guadalajara','huelva','huesca','jaen','leon','lleida','lerida','lugo','madrid','malaga','melilla','murcia','navarra','ourense','orense','palencia','pontevedra','salamanca','segovia','sevilla','soria','tarragona','teruel','toledo','valencia','valladolid','zamora','zaragoza'];
+// Quita «buscar» del final: indica que hay que lanzar la búsqueda
+function cqTail(t){t=String(t||'').trim();const m=nz(t).match(/[\s,.;:]*\b(?:y\s+)?(?:buscar|busca|buscalo|busques)(?:\s+en(?:\s+el)?\s+catastro)?[\s.!]*$/);return m?{t:vClean(t.slice(0,m.index)),go:true}:{t:vClean(t),go:false}}
+// Pasa la dirección dictada al formato «calle número piso puerta, municipio, provincia»
+function cqFmt(raw){let s=ordNum(txtNum(String(raw||''))).replace(/\s*\b(?:coma)\b\s*/gi,', ').replace(/\bn[uú]mero\s+(?=\d)/gi,'').replace(/\s+/g,' ').replace(/^[\s,]+|[\s,.]+$/g,'');
+ const cap=x=>x?x[0].toUpperCase()+x.slice(1):x;
+ const c=s.replace(/[\s.\-]/g,'').toUpperCase();if(/^[0-9A-Z]{14}([0-9A-Z]{6})?$/.test(c)&&/\d{4}/.test(c)&&!/\s[a-zA-Z]{4,}/.test(s))return c;// referencia catastral dictada
+ if(s.includes(','))return s.split(',').map(x=>x.trim()).filter(Boolean).map((x,i)=>i?cTit(x):cap(x)).join(', ');
+ const w=s.split(' '),nw=()=>w.map(x=>nz(x).replace(/[^a-z0-9ñ']/g,''));let prov='';
+ for(const P of PROVS){const pw=P.split(' '),k=w.length-pw.length,W=nw();if(k>1&&pw.every((x,i)=>W[k+i]===x)){prov=cTit(w.splice(k).join(' '));break}}
+ while(w.length>1&&/^(provincia|de|en)$/.test(nw()[w.length-1]))w.pop();
+ const iN=w.findIndex((x,k)=>k>0&&/^\d+[a-z]?$/i.test(x));if(iN<0)return [cap(w.join(' ')),prov].filter(Boolean).join(', ');
+ const FL=/^(\d+[ºª]?|\d+[ºª]\d+[ºª]|[a-z]|bis|bajos?|baixos|atico|sobreatico|entresuelo|entresol|principal|pral|sotano|planta|piso|pis|puerta|porta|escalera|esc|izquierda|derecha|centro|y)$/;
+ let j=iN+1;while(j<w.length&&FL.test(nz(w[j]).replace(/[.,]/g,'')))j++;
+ const mw=w.slice(j);while(mw.length&&/^(en|de|del|municipio|poblacion|localidad)$/.test(nz(mw[0])))mw.shift();
+ let mun=cTit(mw.join(' '));if(!mun&&prov)mun=prov;
+ return [cap(w.slice(0,j).join(' ')),mun,prov].filter(Boolean).join(', ')}
+function cqDict(){if(cqRec){try{cqRec.stop()}catch(e){}return}
+ if(!SR){msg('Este navegador no permite dictar. Usa Chrome, Edge o Safari actualizados.');return}
+ if(von)vToggle();
+ const r=new SR();r.lang='es-ES';r.continuous=false;r.interimResults=true;cqRec=r;
+ const v=cur(),el0=$('#cqi'),old=el0?el0.value:'';let fin='';
+ if(el0){el0.value='';el0.placeholder='Habla: «avenida Canal 142 primero tercera El Prat de Llobregat Barcelona»'}
+ $('#cqm')&&$('#cqm').classList.add('on');msg('🎤 Di la dirección (con municipio y provincia). Si acabas con «buscar», se busca sola.',1);
+ r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else it+=x[0].transcript}const el=$('#cqi');if(el)el.value=(fin+it).trim()};
+ r.onerror=e=>{if(e.error=='no-speech'){msg('No te he oído. Pulsa 🎤 y di la dirección.');return}if(e.error=='aborted')return;msg(e.error=='not-allowed'||e.error=='service-not-allowed'?'Permite el uso del micrófono para dictar (icono del candado o ajustes del navegador).':e.error=='network'?'El dictado necesita conexión a internet.':'Error de dictado: '+e.error)};
+ r.onend=()=>{cqRec=null;const el=$('#cqi'),b=$('#cqm');if(b)b.classList.remove('on');if(el)el.placeholder='Av. Canal 142 1º 3ª, El Prat de Llobregat, Barcelona';
+  const tl=cqTail(fin);if(!tl.t){if(el&&cur()===v)el.value=old;if(tl.go&&old.trim()){const cb=$('[data-a=cat]');if(cb)cb.click()}return}
+  const f=cqFmt(tl.t);cqD.set(v,f);if(!el||cur()!==v)return;el.value=f;
+  if(tl.go){const cb=$('[data-a=cat]');if(cb)cb.click()}else{msg('✓ Dirección dictada: «'+f+'». Revísala y pulsa «Buscar en Catastro».',1);el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}};
+ try{r.start()}catch(e){cqRec=null;$('#cqm')&&$('#cqm').classList.remove('on');if(el0)el0.value=old;msg('No se pudo iniciar el dictado.')}}
 // ---- Catastro (servicio público de datos no protegidos de la D.G. del Catastro) ----
 const CB='https://ovc.catastro.meh.es/OVCServWeb/OVCWcfCallejero/COVCCallejero.svc/json/';
 const cUp=s=>String(s||'').toUpperCase().replace(/[ÁÀÂÄ]/g,'A').replace(/[ÉÈÊË]/g,'E').replace(/[ÍÌÎÏ]/g,'I').replace(/[ÓÒÔÖ]/g,'O').replace(/[ÚÙÛÜ]/g,'U').replace(/[·.]/g,' ').replace(/\s+/g,' ').trim();
@@ -517,7 +554,7 @@ async function catRun(b,q){b.disabled=true;const t0=b.textContent;b.textContent=
    $('#cqr').innerHTML=`<p class="sm" style="margin-top:10px">${r.dir?esc(r.dir)+': ':''}hay ${r.choices.length} inmuebles. Elige el tuyo:</p><select id="cqs">${r.choices.map(c=>`<option value="${c.rc}">${esc(c.label)}</option>`).join('')}</select><button class="b p add" style="border-style:solid;margin-top:10px" data-a="catc">Usar este inmueble</button>`;return}
   catDone(r)}
  catch(e){msg('Catastro: '+e.message)}finally{b.disabled=false;b.textContent=t0}}
-function catDone(r){const y=scrollY;R();scrollTo(0,y);msg('✓ Datos del Catastro: '+(r.done.length?r.done.join(', '):'nada nuevo (las casillas ya tenían datos)')+'. Revisa y completa el resto en la visita.',1);
+function catDone(r){cqD.delete(cur());const y=scrollY;R();scrollTo(0,y);msg('✓ Datos del Catastro: '+(r.done.length?r.done.join(', '):'nada nuevo (las casillas ya tenían datos)')+'. Revisa y completa el resto en la visita.',1);
  if(dbx().rt&&navigator.onLine!==false){const v=cur();prep(v).then(fs=>dbxUp(v,{},fs))}}
 R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
