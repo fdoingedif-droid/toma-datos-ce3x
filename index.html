@@ -126,7 +126,9 @@ function sum(v){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'').fi
  if(os.length){L.push('','COMPROBACIÓN POR ORIENTACIÓN (revisar si la superficie de fachada incluye huecos)');
   os.forEach(o=>L.push(`${o}: fachada ${(fa[o]||0).toFixed(2)} m² · huecos ${(ha[o]||0).toFixed(2)} m²`+(fa[o]?` (${(100*(ha[o]||0)/fa[o]).toFixed(0)} %)`:'')))}
  return L.join('\n')}
-function R(){
+// Vuelve a pintar la pestaña sin mover la pantalla (añadir, copiar o borrar huecos, cerramientos, etc.).
+function RK(){const y=scrollY,ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur();R(1);const k=()=>{if(Math.abs(scrollY-y)>2)scrollTo(0,y)};k();requestAnimationFrame(k);setTimeout(k,120);setTimeout(k,350)}
+function R(keep){
  $('#sel').innerHTML=D.v.map((v,i)=>`<option value="${i}"${i==D.c?' selected':''}>${esc(lab(v,i))}</option>`).join('');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
  const v=cur();let h='';
@@ -139,7 +141,7 @@ function R(){
  else if(tab=='db')h=dbCard(v);
  else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join('')+'<p class="sm w" style="margin:8px 0 0"><b>Fotos de amianto</b></p>'+fotos(v.ah,'g'))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
  else h=`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el croquis no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
- $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink();dbxWho()}window.scrollTo(0,0)}
+ $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink();dbxWho()}if(!keep)window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
  const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}if(p.startsWith('su.')&&$('#sut'))$('#sut').textContent=suTot(cur().su).toFixed(2);save()});
 $('#sel').addEventListener('change',e=>{D.c=+e.target.value;dr=null;save();R()});
@@ -154,10 +156,10 @@ let dg=null;
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.rm');if(!g||dr)return;const sv=g.ownerSVGElement,p=pt(sv,e),r=cur().es[+g.dataset.i];dg={g,sv,r,dx:p.x-(r.x+1)*40,dy:p.y-(r.y+1)*40};try{g.setPointerCapture(e.pointerId)}catch(x){}});
 document.addEventListener('pointermove',e=>{if(!dg)return;const p=pt(dg.sv,e),sn=z=>Math.max(40,Math.round(z/4)*4),X=sn(p.x-dg.dx),Y=sn(p.y-dg.dy);dg.nx=X/40-1;dg.ny=Y/40-1;dg.g.setAttribute('transform',`translate(${X} ${Y})`)});
 document.addEventListener('touchmove',e=>{if(dg)e.preventDefault()},{passive:false});
-['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(!dg)return;const d=dg;dg=null;if(d.nx===undefined)return;d.r.x=+d.nx.toFixed(1);d.r.y=+d.ny.toFixed(1);save();const y=scrollY;R();scrollTo(0,y)}));
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(!dg)return;const d=dg;dg=null;if(d.nx===undefined)return;d.r.x=+d.nx.toFixed(1);d.r.y=+d.ny.toFixed(1);save();RK()}));
 document.addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.ph;if(i===undefined)return;const it=phO(cur(),i);it.fo=it.fo||[];it.fx=it.fx||[];const mx=i=='ff'||i=='fe'?1400:800;
  for(const f of e.target.files){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);it.fo.push(c.toDataURL('image/jpeg',.6));it.fx[it.fo.length-1]=phD(i);if(!save()){it.fo.pop();it.fx.length=it.fo.length;break}}catch(x){msg('No se pudo leer la foto.')}}
- const y=scrollY;R();scrollTo(0,y)});
+ RK()});
 // --- Fachada y emplazamiento ---
 const CC='https://ovc.catastro.meh.es/OVCServWeb/OVCWcfCallejero/COVCCoordenadas.svc/json/Consulta_CPMRC';
 function fotoCards(v){const rc=(v.g.ref||'').replace(/\s/g,''),q=[v.g.dir,v.g.mun,v.g.prov].filter(Boolean).join(', '),gm=v.g.lat?`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${v.g.lat},${v.g.lon}`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q||rc);
@@ -171,7 +173,7 @@ async function fachCat(b){const t0=b.textContent;b.disabled=true;b.textContent='
   const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*s;c.height=im.naturalHeight*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   if(addPh('ff',c.toDataURL('image/jpeg',.8),'Fachada del edificio (foto del Catastro).'))msg('✓ Foto de fachada añadida. Usa ✂ Recortar si quieres dejar solo el edificio.',1)}
  catch(e){msg('Fachada: '+e.message+'. Usa Google Maps y añade una captura.')}
- b.disabled=false;b.textContent=t0;const y=scrollY;R();scrollTo(0,y)}
+ b.disabled=false;b.textContent=t0;RK()}
 function findXY(o){if(!o||typeof o!='object')return null;if(o.xcen!=null&&o.ycen!=null)return {x:+o.xcen,y:+o.ycen};for(const k in o){const r=findXY(o[k]);if(r)return r}return null}
 async function catLL(rc){let j;try{j=await (await fetch(CC+'?'+new URLSearchParams({SRS:'EPSG:4326',RefCat:rc}))).json()}catch(e){throw Error('no hay conexión con el Catastro')}const p=findXY(j);if(!p||!p.x)throw Error('el Catastro no devuelve coordenadas para '+rc);return {lon:p.x,lat:p.y}}
 async function empGen(b){const t0=b.textContent;b.disabled=true;b.textContent='Generando planos…';
@@ -192,7 +194,7 @@ async function empGen(b){const t0=b.textContent;b.disabled=true;b.textContent='G
   if(ic.status=='fulfilled'&&addPh('fe',mk([ic.value],0),`Plano catastral de emplazamiento. ${dir}. Ref. catastral ${rc}. Escala aprox. 1:1000.`))n++;
   msg(n?'✓ Emplazamiento generado ('+n+' plano'+(n>1?'s':'')+').'+(io.status!='fulfilled'?' La ortofoto no se pudo descargar.':ic.status!='fulfilled'?' El plano del Catastro no se pudo descargar.':''):'No hay espacio para guardar los planos.',n>0)}
  catch(e){msg('Emplazamiento: '+e.message)}
- b.disabled=false;b.textContent=t0;const y=scrollY;R();scrollTo(0,y)}
+ b.disabled=false;b.textContent=t0;RK()}
 let cpS=null;
 function cropOpen(i,j){const o=phO(cur(),i);if(!o||!o.fo||!o.fo[j])return;imgLoad(o.fo[j]).then(im=>{cpS={i,j,im,l:0,r:0,t:0,b:0};
  const d=document.createElement('div');d.id='cpm';d.innerHTML=`<div><b>Recortar foto</b><p class="sm" style="margin:4px 0 8px">Mueve los controles para dejar solo el edificio.</p><canvas id="cpc"></canvas>${[['l','Izquierda'],['r','Derecha'],['t','Arriba'],['b','Abajo']].map(([k,t])=>`<label>${t}<input type="range" min="0" max="45" value="0" data-cp="${k}"></label>`).join('')}<div style="display:flex;gap:8px;margin-top:12px"><button class="b" style="flex:1" data-a="cpx">Cancelar</button><button class="b p" style="flex:1;color:var(--on)" data-a="cpok">Aplicar recorte</button></div></div>`;
@@ -202,10 +204,10 @@ function cropDraw(){const c=$('#cpc'),S=cpS;if(!c||!S)return;const im=S.im,w=im.
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.cp;if(k&&cpS){cpS[k]=+e.target.value;cropDraw()}});
 function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=im.naturalHeight,L=Math.round(w*S.l/100),T=Math.round(h*S.t/100),cw=Math.round(w*(1-S.r/100))-L,ch=Math.round(h*(1-S.b/100))-T;
  const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(im,L,T,cw,ch,0,0,cw,ch);const o=phO(cur(),S.i),old=o.fo[S.j];o.fo[S.j]=c.toDataURL('image/jpeg',.8);if(!save())o.fo[S.j]=old;
- $('#cpm').remove();cpS=null;const y=scrollY;R();scrollTo(0,y)}
+ $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v35';
+const APPV='v36';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -339,13 +341,13 @@ const croquis=v=>{const T='Salón|Salón-comedor|Cocina|Dormitorio|Baño|Aseo|Pa
  const tot=v.es.reduce((a,r)=>a+sp(r),0).toFixed(2);
  return `<section><h2>Croquis</h2><p class="sm">Dibuja estancias o arrastra las que ya tienes. Cuadrícula de 1 m. Las medidas de las rectangulares se editan en Estancias.</p>${v.es.length?`<div style="border:1px solid var(--ln);border-radius:8px;overflow:hidden">${plan(v)}</div><p class="sm" style="margin-top:10px">${v.es.map(r=>esc(r.nom||'Estancia')+': '+sp(r).toFixed(2)+' m²').join('<br>')}<br><b>Total: ${tot} m²</b></p>`:''}<button class="b p add" style="margin-top:10px" data-a="ds">+ Dibujar estancia</button>${v.es.length?`<button class="b add" style="border-style:solid" data-a="ar">Recolocar estancias</button><button class="b add" style="border-style:solid" data-a="sc">Compartir croquis</button>`:''}</section>`};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.dr;if(k&&dr)dr[k]=k=='snap'?+e.target.value:e.target.value});
-document.addEventListener('click',e=>{if(!dr)return;const s=e.target.closest('#pl');if(!s)return;const p=pt(s,e),k=dr.snap||.25,sn=z=>Math.max(0,+(Math.round((z/40-1)/k)*k).toFixed(2));dr.pts.push([sn(p.x),sn(p.y)]);const y=scrollY;R();scrollTo(0,y)});
+document.addEventListener('click',e=>{if(!dr)return;const s=e.target.closest('#pl');if(!s)return;const p=pt(s,e),k=dr.snap||.25,sn=z=>Math.max(0,+(Math.round((z/40-1)/k)*k).toFixed(2));dr.pts.push([sn(p.x),sn(p.y)]);RK()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=cur(),k=b.dataset.k,i=+b.dataset.i;
  if(b.dataset.l&&!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.arm='';b.textContent=b.dataset.l},3000);return}
  if(b.dataset.arm){b.dataset.arm='';b.textContent=b.dataset.l}
  if(a=='tab')tab=b.dataset.t;
- else if(a=='add'||a=='dup'||a=='dl'){if(a=='add')v[k].push({});else if(a=='dl')v[k].splice(i,1);else{const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(c.fx)c.fx=[...c.fx];if(k=='es'){delete c.x;delete c.y}v[k].splice(i+1,0,c)}save();const y=scrollY;R();scrollTo(0,y);return}
- else if(a=='fd'){const o=phO(v,b.dataset.i);o.fo.splice(+b.dataset.j,1);(o.fx||[]).splice(+b.dataset.j,1);save();const y=scrollY;R();scrollTo(0,y);return}
+ else if(a=='add'||a=='dup'||a=='dl'){if(a=='add')v[k].push({});else if(a=='dl')v[k].splice(i,1);else{const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(c.fx)c.fx=[...c.fx];if(k=='es'){delete c.x;delete c.y}v[k].splice(i+1,0,c)}save();RK();return}
+ else if(a=='fd'){const o=phO(v,b.dataset.i);o.fo.splice(+b.dataset.j,1);(o.fx||[]).splice(+b.dataset.j,1);save();RK();return}
  else if(a=='cpn'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar nombre de carpeta',1500);return}
  else if(a=='dbx'){dbxUp(v,b);return}
  else if(a=='dbl'){const h=$('#dba')&&$('#dba').href;if(!h){msg('Espera un segundo y vuelve a pulsar.');return}try{navigator.clipboard.writeText(h).then(()=>{b.textContent='Enlace copiado'},()=>msg(h))}catch(x){msg(h)}return}
@@ -361,7 +363,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='cat'){const q=$('#cqi').value;if(!q.trim()){msg('Escribe la dirección o la referencia catastral.');return}catRun(b,q);return}
  else if(a=='catc'){const rc=$('#cqs').value;b.disabled=true;b.textContent='Consultando…';catRC(rc).then(r=>r.choices?msg('Catastro: elige otro inmueble.'):catDone(r)).catch(x=>{msg('Catastro: '+x.message);b.disabled=false;b.textContent='Usar este inmueble'});return}
  else if(a=='eye'){const i=$('#dbp'),sh=i.type=='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁';b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');i.focus();return}
- else if(a=='sua'||a=='sud'){if(a=='sua')v.su[k].push({});else v.su[k].splice(i,1);save();const y=scrollY;R();scrollTo(0,y);return}
+ else if(a=='sua'||a=='sud'){if(a=='sua')v.su[k].push({});else v.su[k].splice(i,1);save();RK();return}
  else if(a=='dbt'){const p=$('#dbp').value.trim();if(!p){msg('Escribe la contraseña del equipo.');return}b.disabled=true;b.textContent='Activando…';dbxTeam(p).then(()=>R()).catch(x=>{msg('No se pudo activar: '+x.message);b.disabled=false;b.textContent='Activar'});return}
  else if(a=='dbo'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}if(!navigator.share){try{navigator.clipboard.writeText(sum(v)).catch(()=>{})}catch(x){}msg('Aquí no está disponible compartir'+(window.top!==window?' (la página está dentro de otra app)':'')+'. He copiado el resumen: pégalo en una nota o en Dropbox.');return}if(!pf.length){msg('Espera un segundo y vuelve a pulsar.');return}const ok=navigator.canShare&&navigator.canShare({files:pf}),fs=ok?pf:pf.filter(f=>navigator.canShare&&navigator.canShare({files:[f]}));if(!fs.length){msg('Chrome no permite compartir archivos desde esta página.');return}navigator.share({files:fs,title:fname(v)}).then(()=>{if(fs.length<pf.length)msg('Se enviaron '+fs.length+' de '+pf.length+' archivos.')}).catch(x=>{if(!x||x.name!='AbortError')msg('No se pudo compartir ('+(x&&x.name)+').')});return}
  else if(a=='ds')dr={pts:[],snap:.25,nom:'Salón',len:''};
@@ -457,7 +459,7 @@ function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,la
   const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,val=vClean(O.slice(m.e,end).join(''));
   if(val||x.f[2]=='c'){const r=vSet(x,val);if(r.ok){ok.push(r.ok);last=r.pa;did=1}else bad.push(r.err)}
   pos=end}
- if(did){save();const y=scrollY;R();scrollTo(0,y);if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}}if(vcat)setTimeout(()=>{const cb=document.querySelector('[data-a=cat]');if(cb)cb.click()},150)}
+ if(did){save();RK();if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}}if(vcat)setTimeout(()=>{const cb=document.querySelector('[data-a=cat]');if(cb)cb.click()},150)}
  vInfo((ok.length?'✓ '+ok.join(', '):'')+(bad.length?(ok.length?' · ':'')+'No entendí el valor de: '+bad.join(', '):'')+(!ok.length&&!bad.length?'No he reconocido ninguna casilla en: «'+text.trim()+'»':''))}
 let rec=null,von=false;
 const vInfo=t=>{const b=$('#vb');b.querySelector('i').textContent=t};
@@ -568,7 +570,7 @@ async function catRun(b,q){b.disabled=true;const t0=b.textContent;b.textContent=
    $('#cqr').innerHTML=`<p class="sm" style="margin-top:10px">${r.dir?esc(r.dir)+': ':''}hay ${r.choices.length} inmuebles. Elige el tuyo:</p><select id="cqs">${r.choices.map(c=>`<option value="${c.rc}">${esc(c.label)}</option>`).join('')}</select><button class="b p add" style="border-style:solid;margin-top:10px" data-a="catc">Usar este inmueble</button>`;return}
   catDone(r)}
  catch(e){msg('Catastro: '+e.message)}finally{b.disabled=false;b.textContent=t0}}
-function catDone(r){cqD.delete(cur());const y=scrollY;R();scrollTo(0,y);msg('✓ Datos del Catastro: '+(r.done.length?r.done.join(', '):'nada nuevo (las casillas ya tenían datos)')+'. Revisa y completa el resto en la visita.',1);
+function catDone(r){cqD.delete(cur());RK();msg('✓ Datos del Catastro: '+(r.done.length?r.done.join(', '):'nada nuevo (las casillas ya tenían datos)')+'. Revisa y completa el resto en la visita.',1);
  if(dbx().rt&&navigator.onLine!==false){const v=cur();prep(v).then(fs=>dbxUp(v,{},fs))}}
 R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
