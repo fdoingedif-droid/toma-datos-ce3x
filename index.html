@@ -96,7 +96,7 @@ function suCard(v){const s=v.su,m2=(p,val)=>`<input style="flex:1;min-width:0" d
  +grp('OTROS',s.ot.map((x,i)=>row('',`<input data-p="su.ot.${i}.d" placeholder="Descripción (terraza, lavadero…)" value="${esc(x.d)}" style="flex:2;min-width:0">`+m2(`su.ot.${i}.m`,x.m),del('ot',i))).join(''),'ot','otro')
  +`<p class="sm" style="margin:12px 0 0;font-size:15px"><b>Total: <span id="sut">${suTot(s).toFixed(2)}</span> m²</b></p></section>`}
 const totalEs=v=>`<p class="sm">Superficie útil total: ${v.es.reduce((a,c)=>a+sp(c),0).toFixed(2)} m²</p>`;
-const crOpts=(v,c)=>{const o=v.cr.map((x,j)=>(j+1)+'. '+(x.nom||x.tipo||'Cerramiento')+(x.ori?' '+x.ori:''));if(c&&!o.includes(c))o.push(c);return o};
+const crOpts=(v,c)=>{const o=v.cr.map((x,j)=>((j+1)+'. '+(x.nom||x.tipo||'Cerramiento')+(x.ori?' '+x.ori:'')).replace(/\s+/g,' ').trim());if(c&&!o.includes(c))o.push(c);return o};
 const FXD='Existe una tubería que contiene fibrocemento.';
 const phO=(v,i)=>i=='g'?v.ah:i=='ff'?v.ff:i=='fe'?v.fe:v.am[+i],phP=i=>i=='g'?'ah':i=='ff'||i=='fe'?i:'am.'+i,phD=i=>i=='ff'?'Fachada del edificio.':i=='fe'?'Emplazamiento.':FXD;
 function fotos(it,i){const fo=it.fo||[];it.fx=it.fx||[];fo.forEach((_,j)=>{if(it.fx[j]==null)it.fx[j]=phD(i)});const pp=phP(i);
@@ -203,7 +203,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;const y=scrollY;R();scrollTo(0,y)}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v33';
+const APPV='v34';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
