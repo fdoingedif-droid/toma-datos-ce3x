@@ -41,6 +41,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;backgrou
 nav button{flex:0 0 auto;border:0;background:none;padding:10px 12px;font-size:13px;color:var(--mu);border-radius:8px}
 nav button.on{color:var(--ac);font-weight:700;background:var(--bg)}
 .sm{font-size:14px;color:var(--mu);margin:0 0 10px}
+.tw{overflow-x:auto;margin:0 -4px}.rt{border-collapse:collapse;font-size:13px;min-width:100%}.rt th,.rt td{border:1px solid var(--ln);padding:5px 7px;text-align:left;vertical-align:top;white-space:nowrap}.rt td{max-width:220px;white-space:normal}.rt th{background:var(--bg);color:var(--mu);font-weight:600;position:sticky;top:0}.rt td:first-child,.rt th:first-child{position:sticky;left:0;background:var(--card);font-weight:600}.rt th:first-child{background:var(--bg)}.rt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 50%,var(--card))}.rt tr.tt td{font-weight:700;background:var(--bg)}
 .ph{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ph textarea{width:100%;margin-top:6px;font-size:13px;box-sizing:border-box}.ph div{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px}.ph button.cr{right:auto;left:4px}#cpm{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px}#cpm>div{background:var(--card);border-radius:12px;padding:12px;width:100%;max-width:560px;max-height:100%;overflow:auto}#cpm canvas{width:100%;display:block;border-radius:6px}#cpm label{display:block;font-size:13px;margin-top:6px}#cpm input{padding:0}.rm{touch-action:none;cursor:grab}button:disabled{opacity:.6}#msg:empty{display:none}
 #out{min-height:55vh;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
 #mic{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:var(--on);font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}#mic.on{background:var(--dg);animation:pu 1.2s infinite}#cqm{font-size:20px;padding:8px 12px;flex:none}#cqm.on{background:var(--dg);color:#fff;border-color:var(--dg);animation:pu 1.2s infinite}@keyframes pu{50%{transform:scale(1.08)}}#vb{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:6;background:var(--card);border:2px solid var(--ac);border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.2)}#vb b{display:block;min-height:1.2em}#vb i{display:block;color:var(--mu);font-style:normal;margin-top:4px}
@@ -109,14 +110,24 @@ function list(k,v){const nm=NM[k];
  return v[k].map((it,i)=>card(`${i+1}. ${esc(it.tipo||it.nom||it.elem||nm)}${k=='es'?' · '+sp(it).toFixed(2)+' m²':''}`,F[k].filter(f=>!(it.pts&&(f[0]=='an'||f[0]=='la'))).map(f=>fld(k=='hu'&&f[0]=='cr'?[f[0],f[1],'s',crOpts(v,it.cr)]:f,it[f[0]],`${k}.${i}.${f[0]}`)).join('')+(k=='am'?fotos(it,i):''),
   `<span><button class="b" data-a="dup" data-k="${k}" data-i="${i}">Copiar</button><button class="b d" data-a="dl" data-k="${k}" data-i="${i}" data-l="Borrar">Borrar</button></span>`)).join('')
   +(k=='es'?'':`<button class="b add" data-a="add" data-k="${k}">+ Añadir ${nm.toLowerCase()}</button>`)}
-function sum(v){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'').filter(Boolean).join(' · ');
+// Tablas de cerramientos y huecos para el resumen y el PDF (solo columnas con algún dato)
+const SH={cr:{nom:'Ref.',ori:'Orient.',lg:'Largo m',ha:'Alto m',sup:'Sup. m²',cont:'Contacto',esp:'Esp. cm',comp:'Composición',ais:'Aislante',eai:'Esp. ais. cm',cam:'Cámara',col:'Color',obs:'Notas'},hu:{cr:'Cerramiento',ori:'Orient.',an:'Ancho m',al:'Alto m',ud:'Ud.',mar:'Marco',pm:'% marco',vid:'Vidrio',per:'Persiana',vol:'Voladizo',vs:'Vol. saliente m',vd:'Vol. dist. m',va:'Vol. ancho m',ret:'Retranq.',rp:'Retr. prof. m',tol:'Toldo',lam:'Lamas',lat:'Tipo lamas',perm:'Permeab.',obs:'Notas'}};
+const huAr=c=>n(c.an)*n(c.al)*(c.ud===undefined||c.ud===''?1:n(c.ud));
+function tbl(v,k){const it=v[k]||[],fs=F[k].filter(f=>it.some(c=>String(c[f[0]]??'').trim()));
+ const head=['Nº',...fs.map(f=>(SH[k]||{})[f[0]]||f[1])],rows=it.map((c,i)=>[String(i+1),...fs.map(f=>String(c[f[0]]??''))]);
+ if(k=='hu'&&it.length){head.push('Área m²');rows.forEach((r,i)=>r.push(huAr(it[i]).toFixed(2)));rows.push(['Total',...fs.map(()=>''),it.reduce((a,c)=>a+huAr(c),0).toFixed(2)])}
+ if(k=='cr'&&it.some(c=>n(c.sup))){const j=head.indexOf('Sup. m²');if(j>0){const t=Array(head.length).fill('');t[0]='Total';t[j]=it.reduce((a,c)=>a+n(c.sup),0).toFixed(2);rows.push(t)}}
+ return {head,rows}}
+function tblHTML(t,tit){if(!t.rows.length)return `<section><h2>${tit}</h2><p class="sm" style="margin:0">Sin datos.</p></section>`;
+ return `<section><h2>${tit}</h2><div class="tw"><table class="rt"><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr${r[0]=='Total'?' class="tt"':''}>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+function sum(v,mk){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'').filter(Boolean).join(' · ');
  {const tr=F.tr.filter(f=>v.tr[f[0]]).map(f=>f[1]);L.push('TRABAJOS: '+(tr.join(', ')||'Ninguno marcado'));F.tr.forEach(f=>v.trn[f[0]]&&L.push('· Notas '+f[1].toLowerCase()+': '+v.trn[f[0]]));L.push('')}
  L.push('DATOS GENERALES');F.g.forEach(f=>v.g[f[0]]&&L.push(f[1]+': '+v.g[f[0]]));
  L.push('','ENCARGO');F.en.forEach(f=>v.en[f[0]]&&L.push(f[1]+': '+v.en[f[0]]));
- L.push('','CERRAMIENTOS');v.cr.forEach((c,i)=>L.push((i+1)+'. '+ln(F.cr,c)));
+ L.push('','CERRAMIENTOS');if(mk&&v.cr.length)L.push('\u0001cr');else v.cr.forEach((c,i)=>L.push((i+1)+'. '+ln(F.cr,c)));
  L.push('','PUENTES TÉRMICOS',F.pt.filter(f=>(v.pt||{})[f[0]]).map(f=>f[1]).join(', ')||'Ninguno marcado');
- const ha={},fa={},ar=c=>n(c.an)*n(c.al)*(c.ud===undefined||c.ud===''?1:n(c.ud));
- L.push('','HUECOS');v.hu.forEach((c,i)=>{L.push((i+1)+'. '+ln(F.hu,c)+' · Área total: '+ar(c).toFixed(2)+' m²');const o=c.ori||'?';ha[o]=(ha[o]||0)+ar(c)});
+ const ha={},fa={},ar=huAr;
+ L.push('','HUECOS');if(mk&&v.hu.length)L.push('\u0001hu');v.hu.forEach((c,i)=>{mk||L.push((i+1)+'. '+ln(F.hu,c)+' · Área total: '+ar(c).toFixed(2)+' m²');const o=c.ori||'?';ha[o]=(ha[o]||0)+ar(c)});
  v.cr.forEach(c=>{if(c.tipo=='Fachada'){const o=c.ori||'?';fa[o]=(fa[o]||0)+n(c.sup)}});
  EQ.forEach(([k,t])=>{const s=ln(F[k],v[k]);s&&L.push('',t.toUpperCase(),s)});
  const su=v.su||{ch:[],h:[],ot:[]},sl=[];if(n(su.em))sl.push((su.emt||'E-M')+': '+su.em+' m²');if(n(su.c))sl.push('C: '+su.c+' m²');su.ch.forEach((x,i)=>n(x.m)&&sl.push('CH '+(i+1)+': '+x.m+' m²'));su.h.forEach((x,i)=>n(x.m)&&sl.push('H '+(i+1)+': '+x.m+' m²'));su.ot.forEach(x=>(n(x.m)||x.d)&&sl.push((x.d||'Otros')+': '+(x.m||0)+' m²'));
@@ -142,7 +153,7 @@ function R(keep){
  else if(tab=='cq')h=croquis(v);
  else if(tab=='db')h=dbCard(v);
  else if(tab=='am')h=card('Amianto',F.ah.map(f=>fld(f,v.ah[f[0]],'ah.'+f[0])).join('')+'<p class="sm w" style="margin:8px 0 0"><b>Fotos de amianto</b></p>'+fotos(v.ah,'g'))+'<p class="sm">Solo un análisis de laboratorio confirma el amianto. Marca Probable si solo hay sospecha visual.</p>'+list('am',v);
- else h=`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el plano no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
+ else h=tblHTML(tbl(v,'cr'),'Cerramientos')+tblHTML(tbl(v,'hu'),'Huecos')+`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el plano no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
  $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink();dbxWho()}if(!keep)window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
  const k=p.split('.');let o=cur();while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}if(p.startsWith('su.')&&$('#sut'))$('#sut').textContent=suTot(cur().su).toFixed(2);save()});
@@ -214,7 +225,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v45';
+const APPV='v46';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -290,11 +301,21 @@ const pB=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.
 const d2u8=u=>{const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
 let pCx=null;const pTW=(s,sz,b)=>{pCx=pCx||document.createElement('canvas').getContext('2d');pCx.font=(b?'bold ':'')+sz+'px Helvetica, Arial, sans-serif';return pCx.measureText(s).width*1.05};
 function pWrap(s,sz,b,mw){const out=[];let l='';for(const w of String(s).split(/\s+/)){const t=l?l+' '+w:w;if(pTW(t,sz,b)<=mw||!l)l=t;else{out.push(l);l=w}}out.push(l);return out}
-function pdfMake(title,sub,lines,imgs){const W=595.28,H=841.89,M=48,CW=W-2*M,pages=[];let c='',y=0;
+function pdfMake(title,sub,lines,imgs,tabs={}){const W=595.28,H=841.89,M=48,CW=W-2*M,pages=[];let c='',y=0;
  const np=()=>{if(c)pages.push(c);c='';y=H-M};np();
  const tx=(s,sz,b,x=M,col)=>{if(y<M+sz+14)np();c+=`${col||'0.08 0.13 0.17'} rg BT /${b?'F2':'F1'} ${sz} Tf ${x.toFixed(2)} ${(y-sz).toFixed(2)} Td (${pEsc(s)}) Tj ET\n`;y-=sz*1.38};
  tx(title,16,1,M,'0.06 0.48 0.31');tx(sub,9,0,M,'0.36 0.42 0.47');y-=4;c+=`0.84 0.86 0.89 RG 0.8 w ${M} ${y} m ${W-M} ${y} l S\n`;y-=10;
+ const ptab=t=>{const fz=7.5,pd=3,lh=fz*1.25,cw=t.head.map((h,j)=>Math.min(150,Math.max(pTW(h,fz,1),...t.rows.map(r=>pTW(r[j],fz,r[0]=='Total')))+2*pd));
+  // Si no cabe a lo ancho, parte las columnas en varios bloques repitiendo la columna Nº
+  const grp=[];let cur=[0],w=cw[0];for(let j=1;j<cw.length;j++){if(w+cw[j]>CW&&cur.length>1){grp.push(cur);cur=[0];w=cw[0]}cur.push(j);w+=cw[j]}grp.push(cur);
+  grp.forEach(cols=>{const tw=cols.reduce((a,j)=>a+cw[j],0),sc=Math.min(1.6,CW/tw),ws=cols.map(j=>cw[j]*sc);
+   const row=(cells,b,bg)=>{const ls=cells.map((x,k)=>pWrap(x,fz,b,ws[k]-2*pd)),h=Math.max(...ls.map(l=>l.length))*lh+2*pd;
+    if(y-h<M){np();hdr()}let x=M;if(bg)c+=`${bg} rg ${M} ${(y-h).toFixed(2)} ${ws.reduce((a,b)=>a+b,0).toFixed(2)} ${h.toFixed(2)} re f\n`;
+    ls.forEach((l,k)=>{l.forEach((p,q)=>{c+=`0.08 0.13 0.17 rg BT /${b?'F2':'F1'} ${fz} Tf ${(x+pd).toFixed(2)} ${(y-pd-fz-q*lh+1).toFixed(2)} Td (${pEsc(p)}) Tj ET\n`});c+=`0.75 0.79 0.83 RG 0.5 w ${x.toFixed(2)} ${(y-h).toFixed(2)} ${ws[k].toFixed(2)} ${h.toFixed(2)} re S\n`;x+=ws[k]});y-=h};
+   const hdr=()=>row(cols.map(j=>t.head[j]),1,'0.86 0.94 0.90');
+   if(y<M+60)np();hdr();t.rows.forEach((r,i)=>row(cols.map(j=>r[j]),r[0]=='Total',r[0]=='Total'?'0.93 0.95 0.96':i%2?'0.97 0.98 0.98':''));y-=8})};
  for(const L of lines){if(!L.trim()){y-=4;continue}
+  if(L[0]=='\u0001'){const t=tabs[L.slice(1)];if(t&&t.rows.length)ptab(t);continue}
   if(/^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ()\-]{2,}($|\s\()/.test(L)){if(y<M+60)np();y-=6;tx(L,11.5,1,M,'0.06 0.48 0.31');continue}
   const m=L.match(/^(\d+\.\s)(.*)$/);const ind=m?14:0;let first=true;
   for(const p of pWrap(m?m[2]:L,9.5,0,CW-ind)){if(first&&m){if(y<M+24)np();c+=`0.08 0.13 0.17 rg BT /F2 9.5 Tf ${M} ${(y-9.5).toFixed(2)} Td (${pEsc(m[1])}) Tj ET\n`}tx(p,9.5,0,M+ind);first=false}}
@@ -325,7 +346,7 @@ async function prep(v){const tk=++pfTok,fn=fname(v),out=[],imgs=[];let cro=null;
   for(const [i,a] of v.am.entries())for(const [j,u] of (a.fo||[]).entries()){try{const im=await imgLoad(u);imgs.push({u8:d2u8(u),w:im.naturalWidth,h:im.naturalHeight,cap:`Amianto ${i+1}${a.elem?' · '+a.elem:''} · foto ${j+1}`,desc:(a.fx||[])[j]??FXD})}catch(e){}}
   if((v.tz||[]).length){try{cro=await croqImg(v);imgs.splice(((v.ff||{}).fo||[]).length+((v.fe||{}).fo||[]).length,0,cro)}catch(e){}}
   const g=v.g,sub=[g.mun,g.ref?'Ref. catastral '+g.ref:'','Fecha: '+new Date().toLocaleDateString('es-ES')].filter(Boolean).join(' · ');
-  out.push(new File([pdfMake('Toma de datos · '+(g.dir||g.nom||'Visita'),sub,sum(v).split('\n'),imgs)],fn+' - resumen.pdf',{type:'application/pdf'}));
+  out.push(new File([pdfMake('Toma de datos · '+(g.dir||g.nom||'Visita'),sub,sum(v,1).split('\n'),imgs,{cr:tbl(v,'cr'),hu:tbl(v,'hu')})],fn+' - resumen.pdf',{type:'application/pdf'}));
   out.push(new File([JSON.stringify(v)],fn+' - datos.json',{type:'application/json'}));
   if(cro&&cro.png)out.push(new File([cro.png],fn+' - plano.png',{type:'image/png'}));
   [['ff','fachada'],['fe','emplazamiento']].forEach(([k,t])=>((v[k]||{}).fo||[]).forEach((u,j)=>out.push(new File([d2b(u)],`${fn} - ${t} ${j+1}.jpg`,{type:'image/jpeg'}))));
