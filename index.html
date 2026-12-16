@@ -229,7 +229,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v49';
+const APPV='v50';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -280,7 +280,7 @@ async function dbxLs(t,dir){const H={Authorization:'Bearer '+t,'Content-Type':'a
  while(j.has_more){r=await fetch('https://api.dropboxapi.com/2/files/list_folder/continue',{method:'POST',headers:H,body:hj({cursor:j.cursor})});if(!r.ok)break;j=await r.json();out.push(...j.entries)}return out}
 // Borra los archivos anteriores con la misma descripción que los recién subidos (en la carpeta actual y en la de la subida anterior, si cambió el nombre de la visita).
 async function dbxPrune(v,t,base,fs){const ds=new Set(fs.map(f=>dbxDsc(f.name))),nw=new Set(fs.map(f=>(base+'/'+f.name).normalize('NFC').toLowerCase()));let n=0;
- const dirs=[base];if(v.dbf&&v.dbf.toLowerCase()!=base.toLowerCase())dirs.push(v.dbf);
+ const dirs=[base];if(v.dbf&&v.dbf.toLowerCase()!=base.toLowerCase()&&!D.v.some(o=>o!==v&&o.dbf&&o.dbf.toLowerCase()==v.dbf.toLowerCase()))dirs.push(v.dbf);
  for(const d of dirs){for(const e of await dbxLs(t,d)){if(e['.tag']!='file'||!ds.has(dbxDsc(e.name))||nw.has((e.path_display||'').normalize('NFC').toLowerCase()))continue;
   const r=await fetch('https://api.dropboxapi.com/2/files/delete_v2',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:hj({path:e.path_lower})});if(r.ok)n++}}
  return n}
@@ -423,7 +423,9 @@ function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'
 function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L]))return {i,e:i+L,x}}}return null}
 const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
 function wnum(s){let t=0,c=0,any=0;for(const w of s.split(/\s+/)){if(w=='y'||!w)continue;if(w=='mil'){t+=(c||1)*1000;c=0;any=1}else if(w in W1){c+=W1[w];any=1}else if(any)break}return any?t+c:null}
-function vNum(s){s=nz(s).replace(/(^|[^\d.,])([1-9]\d{0,2}(?:\.\d{3})+)(?![\d.])/g,(m,a,b)=>a+b.replace(/\./g,'')).replace(/(\d)\s*(?:coma|punto)\s*(\d)/g,'$1.$2').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/(\d)\s+(\d{3})\b/g,'$1$2');
+function vNum(s){const y=nz(txtNum(s)).replace(/^\s*(?:un )?metro\b/,'1 metro').match(/^\s*(\d+)\s*(?:m|metros?)?\s+y\s+medi[oa]\b/);if(y)return y[1]+'.5';// «dos y medio» → 2.5
+ if(/\d\s*(?:coma|punto)\s+[a-z]/.test(nz(s)))s=txtNum(s);// «2 coma cinco» → 2.5
+ s=nz(s).replace(/(^|[^\d.,])([1-9]\d{0,2}(?:\.\d{3})+)(?![\d.])/g,(m,a,b)=>a+b.replace(/\./g,'')).replace(/(\d)\s*(?:coma|punto)\s*(\d)/g,'$1.$2').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/(\d)\s+(\d{3})\b/g,'$1$2');
  const m=s.match(/-?\d+(\.\d+)?/);if(m)return m[0];const p=s.split(/\s(?:coma|punto)\s/);const a=wnum(p[0]);if(a==null)return null;if(p[1]){const b=wnum(p[1]);if(b!=null)return a+'.'+'0'.repeat(b?p[1].trim().match(/^(?:cero\s+)*/)[0].split(/\s+/).length-1:0)+b}return String(a)}
 // Casillas en metros: «1 m 20» o «un metro veinte» → 1.20; «90 cm» → 0.9
 function vMet(s){const t=nz(txtNum(s)).replace(/\bun metro\b/,'1 metro').trim();let m=t.match(/^(\d+)\s*(?:m|metros?)\s+(?:(?:y|con)\s+)?(\d{1,2})(?:\s*(?:cm|centimetros?))?[\s.]*$/);if(m)return m[1]+'.'+m[2].padStart(2,'0');
@@ -532,7 +534,8 @@ const cErr=j=>{const r=Object.values(j)[0]||{},l=r.lerr;const e=Array.isArray(l)
 async function cq(m,p){let r;try{r=await fetch(CB+m+'?'+new URLSearchParams(p))}catch(e){throw Error('no hay conexión con el Catastro')}if(!r.ok)throw Error('el Catastro no responde ('+r.status+')');return r.json()}
 const TV={avinguda:'AV',avenida:'AV',av:'AV',avda:'AV',avgda:'AV',carrer:'CL',calle:'CL',c:'CL',cl:'CL',cr:'CL',placa:'PZ',plaza:'PZ',pl:'PZ',pza:'PZ',passeig:'PS',paseo:'PS',pg:'PS',pso:'PS',ronda:'RD',rambla:'RB',travessera:'TR',travessia:'TR',travesia:'TR',passatge:'PJ',pasaje:'PJ',cami:'CM',camino:'CM',carretera:'CR',ctra:'CR',urbanitzacio:'UR',urbanizacion:'UR',glorieta:'GL',via:'VIA'};
 const PW={bajo:['BJ','00','0','BX'],bajos:['BJ','00','0','BX'],baixos:['BJ','00','0','BX'],bj:['BJ','00','0'],atico:['AT'],atic:['AT'],at:['AT'],entresuelo:['EN'],entresol:['EN'],en:['EN'],principal:['PR'],pral:['PR'],pr:['PR'],sobreatico:['SA'],sotano:['-1','ST','SS']};
-function cParse(t){const ps=t.split(/[,(]/).map(s=>s.replace(/\)/g,'').trim()).filter(Boolean),a=nz(ps[0]).replace(/\bn[º°o]\.?\s*(?=\d)/,'').replace(/[º°ª]/g,' ');
+// «Calle Mayor, 5, bajos, 08820 El Prat…»: el número y el piso pueden ir tras una coma; el código postal no se usa para buscar
+function cParse(t){t=t.replace(/(^|[\s,(])\d{5}(?=[\s,)]|$)/g,'$1').replace(/,\s*(?=(?:n[º°o.]*\s*)?\d|(?:esc|escalera|planta|piso|puerta|bajos?|baixos|[aáà]tico?|entresuelo|entresol|principal|pral)(?![a-zà-ÿ]))/gi,' ');const ps=t.split(/[,(]/).map(s=>s.replace(/\)/g,'').trim()).filter(Boolean),a=nz(ps[0]).replace(/\bn[º°o]\.?\s*(?=\d)/,'').replace(/[º°ª]/g,' ');
  const m=a.match(/^(.*?[a-zñ'].*?)\s+(\d+)\s*(.*)$/);if(!m)return {name:a.trim(),mun:ps[1]||'',prov:ps[2]||''};
  let rest=m[3],es='';const e=rest.match(/\besc(?:alera)?\.?\s*([a-z0-9])\b/);if(e){es=e[1];rest=rest.replace(e[0],' ')}
  const tk=(rest.match(/[a-zñ]+|\d+/g)||[]).filter(w=>!/^(o|a|pl|planta|pis|piso|pt|puerta|porta|y|n)$/.test(w));
