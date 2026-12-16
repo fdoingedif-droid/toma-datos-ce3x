@@ -229,7 +229,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v50';
+const APPV='v51';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -425,20 +425,22 @@ const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,o
 function wnum(s){let t=0,c=0,any=0;for(const w of s.split(/\s+/)){if(w=='y'||!w)continue;if(w=='mil'){t+=(c||1)*1000;c=0;any=1}else if(w in W1){c+=W1[w];any=1}else if(any)break}return any?t+c:null}
 function vNum(s){const y=nz(txtNum(s)).replace(/^\s*(?:un )?metro\b/,'1 metro').match(/^\s*(\d+)\s*(?:m|metros?)?\s+y\s+medi[oa]\b/);if(y)return y[1]+'.5';// «dos y medio» → 2.5
  if(/\d\s*(?:coma|punto)\s+[a-z]/.test(nz(s)))s=txtNum(s);// «2 coma cinco» → 2.5
+ {const c=nz(txtNum(s));if(/\d\s+con\s+\d/.test(c))s=c.replace(/(\d)\s+con\s+(?=\d)/,'$1 coma ')}// «2 con 5» → 2.5
  s=nz(s).replace(/(^|[^\d.,])([1-9]\d{0,2}(?:\.\d{3})+)(?![\d.])/g,(m,a,b)=>a+b.replace(/\./g,'')).replace(/(\d)\s*(?:coma|punto)\s*(\d)/g,'$1.$2').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/(\d)\s+(\d{3})\b/g,'$1$2');
  const m=s.match(/-?\d+(\.\d+)?/);if(m)return m[0];const p=s.split(/\s(?:coma|punto)\s/);const a=wnum(p[0]);if(a==null)return null;if(p[1]){const b=wnum(p[1]);if(b!=null)return a+'.'+'0'.repeat(b?p[1].trim().match(/^(?:cero\s+)*/)[0].split(/\s+/).length-1:0)+b}return String(a)}
 // Casillas en metros: «1 m 20» o «un metro veinte» → 1.20; «90 cm» → 0.9
-function vMet(s){const t=nz(txtNum(s)).replace(/\bun metro\b/,'1 metro').trim();let m=t.match(/^(\d+)\s*(?:m|metros?)\s+(?:(?:y|con)\s+)?(\d{1,2})(?:\s*(?:cm|centimetros?))?[\s.]*$/);if(m)return m[1]+'.'+m[2].padStart(2,'0');
+function vMet(s){const q=nz(s).trim().match(/^([a-z]+|\d{1,2})\s+(.+?)(?:\s*(?:m|metros?))?[\s.]*$/),a=q?(/\d/.test(q[1])?+q[1]:W1[q[1]]):null,d=q?txtNum(q[2]):'';if(a!=null&&a<30&&/^\d\d$/.test(d))return a+'.'+d;// «uno ochenta» o «1 80» → 1.80
+ const t=nz(txtNum(s)).replace(/\bun metro\b/,'1 metro').trim();let m=t.match(/^(\d+)\s*(?:m|metros?)\s+(?:(?:y|con)\s+)?(\d{1,2})(?:\s*(?:cm|centimetros?))?[\s.]*$/);if(m)return m[1]+'.'+m[2].padStart(2,'0');
  m=t.match(/^(\d+(?:[.,]\d+)?)\s*(?:cm|centimetros?)[\s.]*$/);return m?String(+(m[1].replace(',','.')/100).toFixed(4)):vNum(s)}
 // Convierte los números dichos con palabras a cifras dentro de un texto: «calle Mayor treinta y dos» → «calle Mayor 32»
 function wKind(v){return v==1000?'m':v>=100?'h':v>=30?'d':v>=10?'t':'u'}
 function txtNum(s){if(!s)return s;const tk=String(s).match(/[A-Za-zÀ-ÿñÑ]+|\d+|[^A-Za-zÀ-ÿñÑ\d]+/g)||[];const out=[];let i=0;
- const isN=w=>{const k=nz(w);return k=='mil'||k in W1};
+ const isN=w=>{const k=nz(w);return k=='mil'||k in W1},yOk=(j,ws)=>{const a=W1[ws[ws.length-1]],b=W1[nz(tk[j+2])];return nz(tk[j])=='y'&&a>=30&&a<100&&b>0&&b<10};// «treinta y dos» es un número; «dos y tres», dos
  while(i<tk.length){if(!isN(tk[i])){out.push(tk[i]);i++;continue}
   // recoge la serie de palabras numéricas (con «y» y espacios entre ellas)
   let j=i,ws=[];while(j<tk.length){if(isN(tk[j])){ws.push(nz(tk[j]));j++;continue}
-   if(/^\s+$/.test(tk[j])&&j+1<tk.length&&(isN(tk[j+1])||(nz(tk[j+1])=='y'&&j+3<tk.length&&/^\s+$/.test(tk[j+2])&&isN(tk[j+3])))){j++;continue}
-   if(nz(tk[j])=='y'&&ws.length&&j+2<tk.length&&isN(tk[j+2])){ws.push('y');j++;continue}break}
+   if(/^\s+$/.test(tk[j])&&j+1<tk.length&&(isN(tk[j+1])||(j+3<tk.length&&/^\s+$/.test(tk[j+2])&&yOk(j+1,ws)))){j++;continue}
+   if(ws.length&&j+2<tk.length&&yOk(j,ws)){ws.push('y');j++;continue}break}
   if(ws.length==1&&/^(un|una)$/.test(ws[0])){out.push(tk[i]);i++;continue}// «una ventana»: artículo, no número
   // agrupa en números; si una palabra no puede continuar el número, empieza otro y se escriben seguidos (teléfonos, DNI…)
   const nums=[];let t=0,c=0,last=null,any=false;const flush=()=>{if(any)nums.push(String(t+c));t=0;c=0;last=null;any=false};
@@ -451,12 +453,12 @@ function txtNum(s){if(!s)return s;const tk=String(s).match(/[A-Za-zÀ-ÿñÑ]+|\
 const ORD={primer:1,primero:1,primera:1,segundo:2,segunda:2,tercer:3,tercero:3,tercera:3,cuarto:4,cuarta:4,quinto:5,quinta:5,sexto:6,sexta:6,septimo:7,septima:7,octavo:8,octava:8,noveno:9,novena:9,decimo:10,decima:10};
 const ordNum=s=>s.replace(/[A-Za-zÀ-ÿ]+/g,w=>{const k=nz(w);return k in ORD?ORD[k]+(/a$/.test(k)?'ª':'º'):w}).replace(/(\d[ºª])\s+(?=\d+[ºª])/g,'$1');
 const digJoin=s=>s.replace(/(\d)[\s.\-]+(?=\d)/g,'$1');
-function vOpt(opts,val){let v=nz(val).replace(/[.,;:]/g,' ').trim();if(!v)return null;
+function vOpt(opts,val){let v=nz(val).replace(/[.,;:]/g,' ').trim().replace(/[a-z]+/g,w=>w in W1&&!/^una?$/.test(w)?W1[w]:w).replace(/\balfa\s*(?=\d)/,'α');if(!v)return null;const cmp=t=>t.replace(/[\s.,\/\-]+/g,'');// «clase tres» → Clase 3; «C 2» → C2
  if(opts.includes('N')){const w=v.split(/\s+/)[0];if(ORIW[w])return ORIW[w]}
  if(/^(si|vale|afirmativo)\b/.test(v)&&opts.includes('Sí'))return 'Sí';
- const O=opts.map(o=>[o,nz(o)]);let r=O.find(([o,n])=>n==v);if(r)return r[0];
+ const O=opts.map(o=>[o,nz(o)]);let r=O.find(([o,n])=>n==v)||O.find(([o,n])=>cmp(n)==cmp(v));if(r)return r[0];
  r=O.find(([o,n])=>n.startsWith(v)||v.startsWith(n));if(r)return r[0];
- const tv=v.split(/\s+/).map(w=>ORIW[w]?nz(ORIW[w]):w).filter(w=>w.length>1||/^[nseo]$/.test(w));let best=null,bs=0;O.forEach(([o,n])=>{const tn=n.split(/[\s,\-]+/);const s=tv.filter(w=>tn.some(x=>x==w||(w.length>3&&x.startsWith(w.slice(0,4))))).length;if(s>bs){bs=s;best=o}});return best}
+ const tv=v.split(/\s+/).map(w=>ORIW[w]?nz(ORIW[w]):w).filter(w=>w.length>1||/^[nseo\d]$/.test(w));let best=null,bs=0;O.forEach(([o,n])=>{const tn=n.split(/[\s,.\-]+/);const s=tv.reduce((t,w)=>t+(tn.includes(w)?1:w.length>3&&tn.some(x=>x.startsWith(w.slice(0,4)))?.9:0),0);if(s>bs){bs=s;best=o}});return best}
 const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
 function vDate(s){s=nz(s);const d=new Date(),p=n=>String(n).padStart(2,'0');if(/\bhoy\b/.test(s))return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
  let m=s.match(/(\d{1,2})\s*(?:de\s+)?([a-z]+)(?:\s+(?:de|del)\s+(\d{4}))?/);if(m&&MES[m[2]])return `${m[3]||d.getFullYear()}-${p(MES[m[2]])}-${p(m[1])}`;
@@ -499,6 +501,7 @@ const PROVS=['santa cruz de tenerife','ciudad real','illes balears','islas balea
 // Quita «buscar» del final: indica que hay que lanzar la búsqueda
 function cqTail(t){t=String(t||'').trim();const m=nz(t).match(/[\s,.;:]*\b(?:y\s+)?(?:buscar|busca|buscalo|busques)(?:\s+en(?:\s+el)?\s+catastro)?[\s.!]*$/);return m?{t:vClean(t.slice(0,m.index)),go:true}:{t:vClean(t),go:false}}
 // Pasa la dirección dictada al formato «calle número piso puerta, municipio, provincia»
+const FMES="d(?:e\\s+|['’]\\s*)(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre|gener|febrer|marc|maig|juny|juliol|agost|setembre|novembre|desembre)(?![a-z])",FMR=new RegExp('^'+FMES);// «11 de Setembre» es el nombre de la calle, no el número
 function cqFmt(raw){let s=ordNum(txtNum(String(raw||''))).replace(/\s*\b(?:coma)\b\s*/gi,', ').replace(/\bn[uú]mero\s+(?=\d)/gi,'').replace(/\s+/g,' ').replace(/^[\s,]+|[\s,.]+$/g,'');
  const cap=x=>x?x[0].toUpperCase()+x.slice(1):x;
  const c=s.replace(/[\s.\-]/g,'').toUpperCase();if(/^[0-9A-Z]{14}([0-9A-Z]{6})?$/.test(c)&&/\d{4}/.test(c)&&!/\s[a-zA-Z]{4,}/.test(s))return c;// referencia catastral dictada
@@ -506,7 +509,7 @@ function cqFmt(raw){let s=ordNum(txtNum(String(raw||''))).replace(/\s*\b(?:coma)
  const w=s.split(' '),nw=()=>w.map(x=>nz(x).replace(/[^a-z0-9ñ']/g,''));let prov='';
  for(const P of PROVS){const pw=P.split(' '),k=w.length-pw.length,W=nw();if(k>1&&pw.every((x,i)=>W[k+i]===x)){prov=cTit(w.splice(k).join(' '));break}}
  while(w.length>1&&/^(provincia|de|en)$/.test(nw()[w.length-1]))w.pop();
- const iN=w.findIndex((x,k)=>k>0&&/^\d+[a-z]?$/i.test(x));if(iN<0)return [cap(w.join(' ')),prov].filter(Boolean).join(', ');
+ const iN=w.findIndex((x,k)=>k>0&&/^\d+[a-z]?$/i.test(x)&&!FMR.test(nz(w.slice(k+1,k+3).join(' '))));if(iN<0)return [cap(w.join(' ')),prov].filter(Boolean).join(', ');
  const FL=/^(\d+[ºª]?|\d+[ºª]\d+[ºª]|[a-z]|bis|bajos?|baixos|atico|sobreatico|entresuelo|entresol|principal|pral|sotano|planta|piso|pis|puerta|porta|escalera|esc|izquierda|derecha|centro|y)$/;
  let j=iN+1;while(j<w.length&&FL.test(nz(w[j]).replace(/[.,]/g,'')))j++;
  const mw=w.slice(j);while(mw.length&&/^(en|de|del|municipio|poblacion|localidad)$/.test(nz(mw[0])))mw.shift();
@@ -535,8 +538,8 @@ async function cq(m,p){let r;try{r=await fetch(CB+m+'?'+new URLSearchParams(p))}
 const TV={avinguda:'AV',avenida:'AV',av:'AV',avda:'AV',avgda:'AV',carrer:'CL',calle:'CL',c:'CL',cl:'CL',cr:'CL',placa:'PZ',plaza:'PZ',pl:'PZ',pza:'PZ',passeig:'PS',paseo:'PS',pg:'PS',pso:'PS',ronda:'RD',rambla:'RB',travessera:'TR',travessia:'TR',travesia:'TR',passatge:'PJ',pasaje:'PJ',cami:'CM',camino:'CM',carretera:'CR',ctra:'CR',urbanitzacio:'UR',urbanizacion:'UR',glorieta:'GL',via:'VIA'};
 const PW={bajo:['BJ','00','0','BX'],bajos:['BJ','00','0','BX'],baixos:['BJ','00','0','BX'],bj:['BJ','00','0'],atico:['AT'],atic:['AT'],at:['AT'],entresuelo:['EN'],entresol:['EN'],en:['EN'],principal:['PR'],pral:['PR'],pr:['PR'],sobreatico:['SA'],sotano:['-1','ST','SS']};
 // «Calle Mayor, 5, bajos, 08820 El Prat…»: el número y el piso pueden ir tras una coma; el código postal no se usa para buscar
-function cParse(t){t=t.replace(/(^|[\s,(])\d{5}(?=[\s,)]|$)/g,'$1').replace(/,\s*(?=(?:n[º°o.]*\s*)?\d|(?:esc|escalera|planta|piso|puerta|bajos?|baixos|[aáà]tico?|entresuelo|entresol|principal|pral)(?![a-zà-ÿ]))/gi,' ');const ps=t.split(/[,(]/).map(s=>s.replace(/\)/g,'').trim()).filter(Boolean),a=nz(ps[0]).replace(/\bn[º°o]\.?\s*(?=\d)/,'').replace(/[º°ª]/g,' ');
- const m=a.match(/^(.*?[a-zñ'].*?)\s+(\d+)\s*(.*)$/);if(!m)return {name:a.trim(),mun:ps[1]||'',prov:ps[2]||''};
+function cParse(t){t=t.replace(/(^|[\s,(])\d{5}(?=[\s,)]|$)/g,'$1').replace(/,\s*(?=(?:n[º°o.]*\s*)?\d|(?:esc|escalera|planta|piso|puerta|bajos?|baixos|[aáà]tico?|entresuelo|entresol|principal|pral)(?![a-zà-ÿ]))/gi,' ');const ps=t.split(/[,(]/).map(s=>s.replace(/\)/g,'').trim()).filter(Boolean),a=nz(ps[0]).replace(/^c\/\s*/,'calle ').replace(/\bn[º°o]\.?\s*(?=\d)/,'').replace(/[º°ª]/g,' ');
+ const m=a.match(new RegExp("^(.*?[a-zñ'].*?)\\s+(\\d+)(?!\\d|\\s*"+FMES+')\\s*(.*)$'));if(!m)return {name:a.trim(),mun:ps[1]||'',prov:ps[2]||''};
  let rest=m[3],es='';const e=rest.match(/\besc(?:alera)?\.?\s*([a-z0-9])\b/);if(e){es=e[1];rest=rest.replace(e[0],' ')}
  const tk=(rest.match(/[a-zñ]+|\d+/g)||[]).filter(w=>!/^(o|a|pl|planta|pis|piso|pt|puerta|porta|y|n)$/.test(w));
  return {name:m[1].trim(),num:m[2],es,pl:tk[0]||'',pu:tk[1]||'',mun:ps[1]||'',prov:ps[2]||''}}
