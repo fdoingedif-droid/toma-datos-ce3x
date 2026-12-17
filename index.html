@@ -229,7 +229,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v52';
+const APPV='v53';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -420,7 +420,9 @@ function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'
  if(tab=='g'){['buscar en catastro','buscar en el catastro','consultar catastro','consultar el catastro'].forEach(a=>A.push({a,t:'c'}));['direccion para catastro','direccion para el catastro','direccion del catastro','direccion de catastro','direccion catastro','direccion para buscar'].forEach(a=>A.push({a,t:'cq'}))}
  Object.entries(TABN).forEach(([n,t])=>['pestana ','ir a ','ve a ','vamos a '].forEach(w=>A.push({a:w+n,t:'t',tab:t})));
  return A.sort((x,y)=>y.a.length-x.a.length)}
-function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L]))return {i,e:i+L,x}}}return null}
+// «20 metros cuadrados»: aquí «metros» es la unidad del valor, no el nombre de otra casilla (sí lo es en «metros cuadrados 85»)
+const vUni=(N,i,e)=>{const nu=w=>!!w&&(/^\d/.test(w[1])||w[1] in W1||/^medi[oa]$/.test(w[1]));return nu(N.slice(0,i).join('').match(/([a-z0-9.,]+)\s*$/))&&!nu(N.slice(e).join('').match(/^\s*(?:(?:es|son)\s+)?([a-z0-9]+)/))};
+function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L])&&!(/^metros/.test(x.a)&&vUni(N,i,i+L)))return {i,e:i+L,x}}}return null}
 const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
 function wnum(s){let t=0,c=0,any=0;for(const w of s.split(/\s+/)){if(w=='y'||!w)continue;if(w=='mil'){t+=(c||1)*1000;c=0;any=1}else if(w in W1){c+=W1[w];any=1}else if(any)break}return any?t+c:null}
 function vNum(s){const y=nz(txtNum(s)).replace(/^\s*(?:un )?metro\b/,'1 metro').match(/^\s*(\d+)\s*(?:m|metros?)?\s+y\s+medi[oa]\b/);if(y)return y[1]+'.5';// «dos y medio» → 2.5
@@ -463,7 +465,7 @@ const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,sep
 function vDate(s){s=nz(txtNum(s));const d=new Date(),p=n=>String(n).padStart(2,'0');if(/\bhoy\b/.test(s))return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
  let m=s.match(/(\d{1,2})\s*(?:de\s+)?([a-z]+)(?:\s+(?:de|del)\s+(\d{4}))?/);if(m&&MES[m[2]])return `${m[3]||d.getFullYear()}-${p(MES[m[2]])}-${p(m[1])}`;
  m=s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);if(m)return `${m[3].length==2?'20'+m[3]:m[3]}-${p(m[2])}-${p(m[1])}`;return null}
-function vClean(s){s=s.trim().replace(/^[\s,.;:]+/,'');let o;do{o=s;s=s.replace(/^(es|son|de|del|igual a|a|el|la|:)\s+/i,'').replace(/[\s,.;:]+$/,'').replace(/\s+(y|el|la|los|las|de)$/i,'')}while(s!=o);return s}
+function vClean(s,top){s=s.trim().replace(/^[\s,.;:]+/,'');let o;do{o=s;s=s.replace(top?/^(es|son|de|del|igual a|:)\s+/i:/^(es|son|de|del|igual a|a|el|la|:)\s+/i,'').replace(/[\s,.;:]+$/,'').replace(/\s+(y|el|la|los|las|de)$/i,'')}while(s!=o);return s}
 function vSet(x,val){const v=cur(),f=x.f;let o,pa;
  if(x.list){if(!v[x.list].length)v[x.list].push({});const i=v[x.list].length-1;o=v[x.list][i];pa=`${x.list}.${i}.${f[0]}`}else{o=v[x.pre];pa=`${x.pre}.${f[0]}`}
  let r;if(f[2]=='c'){o[f[0]]=/^(no|sin|quit|desmarc|ningun)/.test(nz(val||''))?'':'Sí';return {ok:f[1]+(o[f[0]]?' ✓':' ✗'),pa}}if(f[2]=='n')r=/\(m\)$/.test(f[1])?vMet(val):vNum(val);else if(f[2]=='s')r=vOpt(x.list=='hu'&&f[0]=='cr'?crOpts(v,o.cr):f[3],val);else if(f[2]=='d')r=vDate(val);else if(/mail/.test(f[0])||f[0]=='ctel'&&/@|\barroba\b/i.test(val))r=nz(txtNum(val)).replace(/\s*arroba\s*/g,'@').replace(/\s*(punto|\.)\s*/g,'.').replace(/\s*(guion bajo)\s*/g,'_').replace(/\s*guion\s*/g,'-').replace(/\s+/g,'');else if(f[0]=='pdni')r=txtNum(val).replace(/[\s.\-]/g,'').toUpperCase();else if(/^(ptel|pcp|cp|ref)$/.test(f[0])&&x.pre!='es'||f[0]=='ctel')r=digJoin(txtNum(val)).toUpperCase().replace(/\s+/g,f[0]=='ref'?'':' ');else{val=txtNum(val);if(/^(dir|pdir)$/.test(f[0]))val=ordNum(val);r=val?val[0].toUpperCase()+val.slice(1):null}
@@ -477,7 +479,7 @@ function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[];let pos=0,la
    if(tl.t){cqD.set(cur(),cqFmt(tl.t));did=1;ok.push('Dirección para Catastro: '+cqD.get(cur()))}
    if(x.t=='c'||tl.go){vcat=1;did=1;ok.push('Buscar en Catastro')}pos=end;continue}
   if(x.t=='n'){const v=cur(),it={};v[tab].push(it);did=1;const fk={cr:'tipo',hu:'tipo',es:'nom',am:'elem'}[tab],fd=F[tab].find(f=>f[0]==fk),nx=vFind(N,m.e,A),op=vOpt(fd[3].filter(o=>nz(o).startsWith(x.n)),x.n+' '+vClean(O.slice(m.e,nx?nx.i:N.length).join('')));/* «nueva puerta opaca» */if(op&&x.n!='hueco'&&x.n!='elemento'&&x.n!='estancia'&&x.n!='habitacion')it[fk]=op;ok.push('Añadido '+NM[tab].toLowerCase());pos=m.e;continue}
-  const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,val=vClean(O.slice(m.e,end).join(''));
+  const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,val=vClean(O.slice(m.e,end).join(''),x.t=='f'&&/^(mun|prov|ploc)$/.test(x.f[0]));// «El Prat», «La Garriga», «A Coruña»: el artículo es parte del nombre
   if(val||x.f[2]=='c'){const ks=crKeep(cur()),r=vSet(x,val);ks();if(r.ok){ok.push(r.ok);last=r.pa;did=1}else bad.push(r.err)}
   pos=end}
  if(did){save();RK();if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}}if(vcat)setTimeout(()=>{const cb=document.querySelector('[data-a=cat]');if(cb)cb.click()},150)}
