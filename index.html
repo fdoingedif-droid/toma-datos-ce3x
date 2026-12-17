@@ -229,7 +229,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v53';
+const APPV='v54';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -308,7 +308,7 @@ function pWrap(s,sz,b,mw){const out=[];let l='';for(const w of String(s).split(/
 function pdfMake(title,sub,lines,imgs,tabs={}){const W=595.28,H=841.89,M=48,CW=W-2*M,pages=[];let c='',y=0;
  const np=()=>{if(c)pages.push(c);c='';y=H-M};np();
  const tx=(s,sz,b,x=M,col)=>{if(y<M+sz+14)np();c+=`${col||'0.08 0.13 0.17'} rg BT /${b?'F2':'F1'} ${sz} Tf ${x.toFixed(2)} ${(y-sz).toFixed(2)} Td (${pEsc(s)}) Tj ET\n`;y-=sz*1.38};
- tx(title,16,1,M,'0.06 0.48 0.31');tx(sub,9,0,M,'0.36 0.42 0.47');y-=4;c+=`0.84 0.86 0.89 RG 0.8 w ${M} ${y} m ${W-M} ${y} l S\n`;y-=10;
+ pWrap(title,16,1,CW).forEach(p=>tx(p,16,1,M,'0.06 0.48 0.31'));tx(sub,9,0,M,'0.36 0.42 0.47');y-=4;c+=`0.84 0.86 0.89 RG 0.8 w ${M} ${y} m ${W-M} ${y} l S\n`;y-=10;
  const ptab=t=>{const fz=7.5,pd=3,lh=fz*1.25,cw=t.head.map((h,j)=>Math.min(150,Math.max(pTW(h,fz,1),...t.rows.map(r=>pTW(r[j],fz,r[0]=='Total')))+2*pd));
   // Si no cabe a lo ancho, parte las columnas en varios bloques repitiendo la columna Nº
   const grp=[];let cur=[0],w=cw[0];for(let j=1;j<cw.length;j++){if(w+cw[j]>CW&&cur.length>1){grp.push(cur);cur=[0];w=cw[0]}cur.push(j);w+=cw[j]}grp.push(cur);
@@ -403,7 +403,8 @@ const SYN={'trn.cee':['notas del certificado de eficiencia energetica','notas de
 'hu.cr':['cerramiento'],'hu.ud':['unidades','cantidad'],'hu.mar':['carpinteria','marco'],'hu.pm':['porcentaje de marco'],'hu.vid':['cristal','vidrio'],'hu.perm':['permeabilidad'],
 'es.nom':['estancia','tipo de estancia'],'es.ref':['planta','nombre'],'es.la':['largo','fondo'],'es.alt':['altura','alto'],'es.sv':['superficie de ventilacion'],'es.si':['superficie de iluminacion'],'es.hum':['humedad','humedades'],
 'cd.dorm':['dormitorios','habitaciones'],'cd.bano':['banos','aseos'],'cd.agua':['agua'],'cd.san':['saneamiento'],'cd.elec':['electricidad','boletin'],'cd.estr':['estructura'],'cd.cub':['cubierta'],
-'ah.hay':['presencia general','hay amianto','amianto general'],'am.elem':['elemento'],'am.ubi':['ubicacion','donde'],'am.est':['estado','conservacion'],'am.can':['cantidad','metros']};
+'ah.hay':['presencia general','hay amianto','amianto general'],'am.elem':['elemento'],'am.ubi':['ubicacion','donde'],'am.est':['estado','conservacion'],'am.can':['cantidad','metros'],
+'acs.anio':['ano'],'cal.anio':['ano'],'ref.anio':['ano'],'ref.pot':['potencia'],'ilu.w':['potencia']};
 const GRP={acs:['agua caliente sanitaria','agua caliente','acs'],cal:['calefaccion'],ref:['refrigeracion','aire acondicionado','climatizacion'],ilu:['iluminacion'],ren:['energias renovables','renovables']};
 const NEWN={cr:['cerramiento','fachada','cubierta','suelo','medianera','particion'],hu:['hueco','ventana','puerta','lucernario'],am:['elemento','material']};
 const TABN={general:'g',envolvente:'cr',cerramientos:'cr',huecos:'hu',ventanas:'hu',equipos:'eq',instalaciones:'eq',estancias:'es',cedula:'es',croquis:'cq',plano:'cq',amianto:'am',resumen:'rs',dropbox:'db'};
@@ -422,7 +423,9 @@ function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'
  return A.sort((x,y)=>y.a.length-x.a.length)}
 // «20 metros cuadrados»: aquí «metros» es la unidad del valor, no el nombre de otra casilla (sí lo es en «metros cuadrados 85»)
 const vUni=(N,i,e)=>{const nu=w=>!!w&&(/^\d/.test(w[1])||w[1] in W1||/^medi[oa]$/.test(w[1]));return nu(N.slice(0,i).join('').match(/([a-z0-9.,]+)\s*$/))&&!nu(N.slice(e).join('').match(/^\s*(?:(?:es|son)\s+)?([a-z0-9]+)/))};
-function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L])&&!(/^metros/.test(x.a)&&vUni(N,i,i+L)))return {i,e:i+L,x}}}return null}
+// En Equipos, «año» y «potencia» a secas solo son la casilla si les sigue un número («notas se revisa cada año» es texto)
+const vSue=(x,N,e)=>/^(ano|potencia)$/.test(x.a)&&x.pre in GRP&&!/^(acs|cal)\.pot$/.test(x.pre+'.'+x.f[0])&&!(w=>w&&(/^\d/.test(w[1])||w[1]=='mil'||w[1] in W1))(N.slice(e).join('').match(/^\s*(?:(?:es|de|del)\s+)?([a-z0-9]+)/));
+function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L])&&!(/^metros/.test(x.a)&&vUni(N,i,i+L))&&!vSue(x,N,i+L))return {i,e:i+L,x}}}return null}
 const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
 function wnum(s){let t=0,c=0,any=0;for(const w of s.split(/\s+/)){if(w=='y'||!w)continue;if(w=='mil'){t+=(c||1)*1000;c=0;any=1}else if(w in W1){c+=W1[w];any=1}else if(any)break}return any?t+c:null}
 function vNum(s){const y=nz(txtNum(s)).replace(/^\s*(?:un )?metro\b/,'1 metro').match(/^\s*(\d+)\s*(?:m|metros?)?\s+y\s+medi[oa]\b/);if(y)return y[1]+'.5';// «dos y medio» → 2.5
@@ -463,7 +466,7 @@ function vOpt(opts,val){let v=nz(val).replace(/[.,;:]/g,' ').trim().replace(/[a-
  const tv=v.split(/\s+/).map(w=>ORIW[w]?nz(ORIW[w]):w).filter(w=>w.length>1||/^[nseo\d]$/.test(w));let best=null,bs=0;O.forEach(([o,n])=>{const tn=n.split(/[\s,.\-]+/);const s=tv.reduce((t,w)=>t+(tn.includes(w)?1:w.length>3&&tn.some(x=>x.startsWith(w.slice(0,4)))?.9:0),0);if(s>bs){bs=s;best=o}});return best}
 const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
 function vDate(s){s=nz(txtNum(s));const d=new Date(),p=n=>String(n).padStart(2,'0');if(/\bhoy\b/.test(s))return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
- let m=s.match(/(\d{1,2})\s*(?:de\s+)?([a-z]+)(?:\s+(?:de|del)\s+(\d{4}))?/);if(m&&MES[m[2]])return `${m[3]||d.getFullYear()}-${p(MES[m[2]])}-${p(m[1])}`;
+ let m=s.match(/(\d{1,2})\s*(?:de\s+)?([a-z]+)(?:\s+(?:(?:de|del)\s+)?(\d{4}|\d\d)(?!\d))?/);if(m&&MES[m[2]])return `${m[3]?(m[3].length==2?'20'+m[3]:m[3]):d.getFullYear()}-${p(MES[m[2]])}-${p(m[1])}`;
  m=s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);if(m)return `${m[3].length==2?'20'+m[3]:m[3]}-${p(m[2])}-${p(m[1])}`;return null}
 function vClean(s,top){s=s.trim().replace(/^[\s,.;:]+/,'');let o;do{o=s;s=s.replace(top?/^(es|son|de|del|igual a|:)\s+/i:/^(es|son|de|del|igual a|a|el|la|:)\s+/i,'').replace(/[\s,.;:]+$/,'').replace(/\s+(y|el|la|los|las|de)$/i,'')}while(s!=o);return s}
 function vSet(x,val){const v=cur(),f=x.f;let o,pa;
