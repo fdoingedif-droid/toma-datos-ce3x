@@ -231,7 +231,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v56';
+const APPV='v57';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -430,7 +430,11 @@ function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'
 const vUni=(N,i,e)=>{const nu=w=>!!w&&(/^\d/.test(w[1])||w[1] in W1||/^medi[oa]$/.test(w[1]));return nu(N.slice(0,i).join('').match(/([a-z0-9.,]+)\s*$/))&&!nu(N.slice(e).join('').match(/^\s*(?:(?:es|son)\s+)?([a-z0-9]+)/))};
 // En Equipos, «año» y «potencia» a secas solo son la casilla si les sigue un número («notas se revisa cada año» es texto)
 const vSue=(x,N,e)=>/^(ano|potencia)$/.test(x.a)&&x.pre in GRP&&!/^(acs|cal)\.pot$/.test(x.pre+'.'+x.f[0])&&!(w=>w&&(/^\d/.test(w[1])||w[1]=='mil'||w[1] in W1))(N.slice(e).join('').match(/^\s*(?:(?:es|de|del)\s+)?([a-z0-9]+)/));
-function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L])&&!(/^metros/.test(x.a)&&vUni(N,i,i+L))&&!vSue(x,N,i+L))return {i,e:i+L,x}}}return null}
+// «paseo de la Zona Franca», «calle Dulce Nombre», «avenida Ciudad de Barcelona», «Ciudad Real» y «suelo en contacto con terreno»: la palabra es parte del valor, no otra casilla
+const VIAS='(?:calle|carrer|avenida|avinguda|av|avda|paseo|passeig|plaza|placa|ronda|rambla|camino|cami|carretera|travesia|pasaje|passatge|urbanizacion|barrio|poligono)(?:\\s+(?:de|del|la|las|el|los))*\\s+$';
+const VTX={zona:new RegExp('\\b(?:de la\\s+$|'+VIAS+')'),nombre:new RegExp('\\b(?:(?:dulce|santo|santisimo)\\s+$|'+VIAS+')'),ciudad:new RegExp('\\b(?:(?:provincia|municipio|poblacion)\\s+(?:(?:es|de)\\s+)?$|'+VIAS+')'),'en contacto con':/\bsuelo\s+$/,contacto:/\bsuelo en\s+$/};
+const vTxt=(x,N,i,e)=>x.a in VTX&&(VTX[x.a].test(N.slice(0,i).join(''))||x.a=='ciudad'&&/^\s+(?:real|rodrigo)\b/.test(N.slice(e).join('')));
+function vFind(N,from,A){for(let i=from;i<N.length;i++){if(i>0&&isW(N[i-1]))continue;for(const x of A){const L=[...x.a].length;if(N.slice(i,i+L).join('')===x.a&&!isW(N[i+L])&&!(/^metros/.test(x.a)&&vUni(N,i,i+L))&&!vSue(x,N,i+L)&&!vTxt(x,N,i,i+L))return {i,e:i+L,x}}}return null}
 const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
 function wnum(s){let t=0,c=0,any=0;for(const w of s.split(/\s+/)){if(w=='y'||!w)continue;if(w=='mil'){t+=(c||1)*1000;c=0;any=1}else if(w in W1){c+=W1[w];any=1}else if(any)break}return any?t+c:null}
 function vNum(s){const y=nz(txtNum(s)).replace(/^\s*(?:un )?metro\b/,'1 metro').match(/^\s*(\d+)\s*(?:m|metros?)?\s+y\s+medi[oa]\b/);if(y)return y[1]+'.5';// «dos y medio» → 2.5
