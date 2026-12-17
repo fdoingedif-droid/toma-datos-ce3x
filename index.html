@@ -54,11 +54,11 @@ const O=s=>s.split('|'),ORI='N|NE|E|SE|S|SO|O|NO',COMB='Gas natural|Gasóleo|GLP
 const F={
 g:[['ref','Referencia catastral','t'],['dir','Dirección','t'],['cp','Código postal','t'],['mun','Municipio','t'],['prov','Provincia','t'],['tipo','Tipo de edificio','s',O('Vivienda unifamiliar|Vivienda en bloque|Bloque completo|Local comercial|Edificio terciario')],['anio','Año de construcción','n'],['sup','Superficie útil (m²)','n'],['alt','Altura libre media (m)','n']],
 cr:[['tipo','Tipo','s',O('Fachada|Cubierta|Suelo en contacto con terreno|Suelo sobre exterior o local no habitable|Partición vertical|Partición horizontal|Medianera')],['ori','Orientación','s',O(ORI+'|Horizontal')],['lg','Largo (m)','n'],['ha','Alto (m)','n'],['sup','Superficie (m²)','n'],['esp','Espesor total (cm)','n'],['ais','Aislamiento','s',O('Sin aislamiento|XPS|EPS|Lana mineral|PUR proyectado|Desconocido')],['eai','Espesor aislamiento (cm)','n']],
-hu:[['tipo','Tipo','s',O('Ventana|Puerta acristalada|Puerta opaca|Lucernario')],['cr','Pertenece al cerramiento','s',[]],['ori','Orientación','s',O(ORI+'|Horizontal')],['an','Ancho (m)','n'],['al','Alto (m)','n'],['ud','Nº de unidades','n'],['mar','Marco','s',O('Madera|Aluminio sin RPT|Aluminio con RPT|PVC|Metálico')],['pm','% de marco','n'],['vid','Vidrio','s',O('Simple|Doble 4-6-4|Doble 4-12-4|Doble bajo emisivo|Triple')],['per','Persiana','s',O('No|Con cajón|Sin cajón')],['vol','Voladizo','s',O('No|Sí')],['vs','Voladizo: saliente (m)','n'],['vd','Voladizo: distancia al hueco (m)','n'],['va','Voladizo: ancho (m)','n'],['ret','Retranqueo','s',O('No|Sí')],['rp','Retranqueo: profundidad (m)','n'],['tol','Toldo','s',O('No|Sí')],['lam','Lamas de protección','s',O('No|Sí')],['lat','Lamas: tipo','s',O('Horizontales|Verticales')],['perm','Permeabilidad al aire','s',O('Desconocida|Clase 1|Clase 2|Clase 3|Clase 4')],['obs','Notas','t']],
-acs:[['eq','Equipo','s',O('Caldera|Calentador de gas|Termo eléctrico|Bomba de calor|Solar térmica con apoyo|Sin instalación')],['comb','Combustible','s',O(COMB)],['pot','Potencia (kW)','n'],['anio','Año del equipo','n'],['acu','Acumulador (L)','n'],['rend','Rendimiento (%)','n'],['obs','Notas','t']],
-cal:[['eq','Equipo','s',O('Caldera estándar|Caldera de condensación|Caldera de baja temperatura|Bomba de calor|Radiadores eléctricos|Estufa o chimenea|Suelo radiante eléctrico|Sin instalación')],['comb','Combustible','s',O(COMB)],['pot','Potencia (kW)','n'],['anio','Año del equipo','n'],['rend','Rendimiento (%)','n'],['emi','Emisores','s',O('Radiadores de agua|Suelo radiante|Fan-coil|Aire|Eléctricos')],['reg','Regulación','s',O('Sin regulación|Termostato|Válvulas termostáticas|Control por zonas')],['obs','Notas','t']],
-ref:[['eq','Equipo','s',O('Split o multisplit|Bomba de calor reversible|Conductos|VRV|Enfriadora|Sin instalación')],['pot','Potencia frigorífica (kW)','n'],['eer','EER','n'],['anio','Año del equipo','n'],['obs','Notas','t']],
-ilu:[['lamp','Tipo de lámparas','s',O('Incandescente|Halógena|Fluorescente|LED|Descarga')],['w','Potencia instalada (W/m²)','n'],['ctl','Control','s',O('Manual|Detección de presencia|Regulación por luz natural')],['obs','Notas','t']],
+hu:[['tipo','Tipo','s',O('Ventana|Puerta acristalada|Puerta opaca|Lucernario')],['cr','Pertenece al cerramiento','s',[]],['an','Ancho (m)','n'],['al','Alto (m)','n'],['ud','Nº de unidades','n'],['mar','Marco','s',O('Madera|Aluminio sin RPT|Aluminio con RPT|PVC|Metálico')],['pm','% de marco','n'],['vid','Vidrio','s',O('Simple|Doble 4-6-4|Doble 4-12-4|Doble bajo emisivo|Triple')],['per','Persiana','s',O('No|Con cajón|Sin cajón')],['vol','Voladizo','s',O('No|Sí')],['vs','Voladizo: saliente (m)','n'],['vd','Voladizo: distancia al hueco (m)','n'],['va','Voladizo: ancho (m)','n'],['ret','Retranqueo','s',O('No|Sí')],['rp','Retranqueo: profundidad (m)','n'],['tol','Toldo','s',O('No|Sí')],['lam','Lamas de protección','s',O('No|Sí')]],
+acs:[['eq','Equipo','s',O('Caldera|Calentador de gas|Termo eléctrico|Bomba de calor|Solar térmica con apoyo|Sin instalación')],['comb','Combustible','s',O(COMB)],['pot','Potencia (kW)','n'],['anio','Año del equipo','n'],['acu','Acumulador (L)','n']],
+cal:[['eq','Equipo','s',O('Caldera estándar|Caldera de condensación|Caldera de baja temperatura|Bomba de calor|Radiadores eléctricos|Estufa o chimenea|Suelo radiante eléctrico|Sin instalación')],['comb','Combustible','s',O(COMB)],['pot','Potencia (kW)','n'],['anio','Año del equipo','n']],
+ref:[['eq','Equipo','s',O('Split o multisplit|Bomba de calor reversible|Conductos|VRV|Enfriadora|Sin instalación')],['pot','Potencia frigorífica (kW)','n'],['anio','Año del equipo','n']],
+ilu:[['lamp','Tipo de lámparas','s',O('Incandescente|Halógena|Fluorescente|LED|Descarga')],['w','Potencia instalada (W/m²)','n']],
 ren:[['st','Solar térmica (m²)','n'],['fv','Fotovoltaica (kWp)','n'],['obs','Notas','t']],
 es:[['nom','Estancia','s',O('Salón|Salón-comedor|Cocina|Dormitorio|Baño|Aseo|Pasillo|Distribuidor|Terraza|Trastero|Otra')],['ref','Nombre o planta','t'],['an','Ancho (m)','n'],['la','Largo (m)','n'],['alt','Altura (m)','n'],['vent','Ventilación','s',O('Natural directa|Patio|Conducto o mecánica|Ninguna')],['sv','Superficie ventilación (m²)','n'],['si','Superficie iluminación (m²)','n'],['est','Estado','s',O('Bueno|Aceptable|Deficiente')],['hum','Humedades','s',O('No|Leves|Importantes')],['obs','Notas','t']],
 cd:[['dorm','Nº de dormitorios','n'],['bano','Nº de baños y aseos','n'],['agua','Agua potable','s',O('Red pública|Pozo o depósito|No hay')],['san','Saneamiento','s',O('Red pública|Fosa séptica|No hay')],['elec','Instalación eléctrica','s',O('Con boletín|Sin boletín|Obsoleta|No hay')],['gas','Gas','s',O('Natural|Butano|No hay')],['estr','Estado de la estructura','s',O('Bueno|Aceptable|Deficiente')],['cub','Estado de la cubierta','s',O('Bueno|Aceptable|Deficiente')],['obs','Observaciones','a']],
@@ -75,7 +75,7 @@ const nv=()=>({id:Date.now(),pt:{},g:{},cr:[],hu:[],es:[],am:[],cd:{},ah:{},en:{
 let D=null,tab='g';
 try{D=JSON.parse(localStorage.getItem('ce3x'))}catch(e){}
 if(!D||!D.v||!D.v.length)D={v:[nv()],c:0};
-const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt','ff','fe','tr','trn'].forEach(k=>v[k]=v[k]||{});v.su=v.su||{emt:'E-M',ch:[{}],h:[{}],ot:[]};return v};
+const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt','ff','fe','tr','trn'].forEach(k=>v[k]=v[k]||{});v.hu.forEach(h=>{if(h.pm==null||h.pm==='')h.pm='15'});v.su=v.su||{emt:'E-M',ch:[{}],h:[{}],ot:[]};return v};
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.style.borderColor=m.style.color=ok?'var(--ac)':'var(--dg)';if(t)setTimeout(()=>{if(m.textContent==t)m.textContent=''},ok?6000:9000)};
 const save=()=>{try{localStorage.setItem('ce3x',JSON.stringify(D));return 1}catch(e){msg('No hay espacio para guardar: borra fotos o visitas antiguas.');return 0}};
 const lab=(v,i)=>v.g.dir||v.g.nom||'Visita '+(i+1);
@@ -113,7 +113,9 @@ function list(k,v){const nm=NM[k];
   `<span><button class="b" data-a="dup" data-k="${k}" data-i="${i}">Copiar</button><button class="b d" data-a="dl" data-k="${k}" data-i="${i}" data-l="Borrar">Borrar</button></span>`)).join('')
   +(k=='es'?'':`<button class="b add" data-a="add" data-k="${k}">+ Añadir ${nm.toLowerCase()}</button>`)}
 // Tablas de cerramientos y huecos para el resumen y el PDF (solo columnas con algún dato)
-const SH={cr:{ori:'Orient.',lg:'Largo m',ha:'Alto m',sup:'Sup. m²',esp:'Esp. cm',ais:'Aislante',eai:'Esp. ais. cm'},hu:{cr:'Cerramiento',ori:'Orient.',an:'Ancho m',al:'Alto m',ud:'Ud.',mar:'Marco',pm:'% marco',vid:'Vidrio',per:'Persiana',vol:'Voladizo',vs:'Vol. saliente m',vd:'Vol. dist. m',va:'Vol. ancho m',ret:'Retranq.',rp:'Retr. prof. m',tol:'Toldo',lam:'Lamas',lat:'Tipo lamas',perm:'Permeab.',obs:'Notas'}};
+const SH={cr:{ori:'Orient.',lg:'Largo m',ha:'Alto m',sup:'Sup. m²',esp:'Esp. cm',ais:'Aislante',eai:'Esp. ais. cm'},hu:{cr:'Cerramiento',an:'Ancho m',al:'Alto m',ud:'Ud.',mar:'Marco',pm:'% marco',vid:'Vidrio',per:'Persiana',vol:'Voladizo',vs:'Vol. saliente m',vd:'Vol. dist. m',va:'Vol. ancho m',ret:'Retranq.',rp:'Retr. prof. m',tol:'Toldo',lam:'Lamas'}};
+// La orientación del hueco es la del cerramiento al que pertenece (las visitas antiguas pueden traer la suya)
+const huOri=(v,h)=>{const i=h.cr?crOpts(v).indexOf(h.cr):-1;return i>=0&&v.cr[i].ori||h.ori||'?'};
 const huAr=c=>n(c.an)*n(c.al)*(c.ud===undefined||c.ud===''?1:n(c.ud));
 function tbl(v,k){const it=v[k]||[],fs=F[k].filter(f=>it.some(c=>String(c[f[0]]??'').trim()));
  const head=['Nº',...fs.map(f=>(SH[k]||{})[f[0]]||f[1])],rows=it.map((c,i)=>[String(i+1),...fs.map(f=>String(c[f[0]]??''))]);
@@ -129,7 +131,7 @@ function sum(v,mk){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'')
  L.push('','CERRAMIENTOS');if(mk&&v.cr.length)L.push('\u0001cr');else v.cr.forEach((c,i)=>L.push((i+1)+'. '+ln(F.cr,c)));
  L.push('','PUENTES TÉRMICOS',F.pt.filter(f=>(v.pt||{})[f[0]]).map(f=>f[1]).join(', ')||'Ninguno marcado');
  const ha={},fa={},ar=huAr;
- L.push('','HUECOS');if(mk&&v.hu.length)L.push('\u0001hu');v.hu.forEach((c,i)=>{mk||L.push((i+1)+'. '+ln(F.hu,c)+' · Área total: '+ar(c).toFixed(2)+' m²');const o=c.ori||'?';ha[o]=(ha[o]||0)+ar(c)});
+ L.push('','HUECOS');if(mk&&v.hu.length)L.push('\u0001hu');v.hu.forEach((c,i)=>{mk||L.push((i+1)+'. '+ln(F.hu,c)+' · Área total: '+ar(c).toFixed(2)+' m²');const o=huOri(v,c);ha[o]=(ha[o]||0)+ar(c)});
  v.cr.forEach(c=>{if(c.tipo=='Fachada'){const o=c.ori||'?';fa[o]=(fa[o]||0)+n(c.sup)}});
  EQ.forEach(([k,t])=>{const s=ln(F[k],v[k]);s&&L.push('',t.toUpperCase(),s)});
  const su=v.su||{ch:[],h:[],ot:[]},sl=[];if(n(su.em))sl.push((su.emt||'E-M')+': '+su.em+' m²');if(n(su.c))sl.push('C: '+su.c+' m²');su.ch.forEach((x,i)=>n(x.m)&&sl.push('CH '+(i+1)+': '+x.m+' m²'));su.h.forEach((x,i)=>n(x.m)&&sl.push('H '+(i+1)+': '+x.m+' m²'));su.ot.forEach(x=>(n(x.m)||x.d)&&sl.push((x.d||'Otros')+': '+(x.m||0)+' m²'));
@@ -229,7 +231,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v55';
+const APPV='v56';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -400,14 +402,14 @@ const SYN={'trn.cee':['notas del certificado de eficiencia energetica','notas de
 'en.op':['operacion','venta o alquiler'],'en.prop':['propietario','propietaria','nombre del propietario'],'en.pdni':['dni','nif','nie','dni de la propietaria'],'en.cli':['quien encarga','cliente'],'en.pre':['precio','importe'],'en.cob':['estado del cobro','pago'],'en.fcob':['fecha del cobro','fecha de pago'],
 'pt.pf':['pilar fachada'],'pt.pe':['pilar esquina'],'pt.ch':['contorno hueco','contorno de huecos'],'pt.cp':['caja persiana','cajon de persiana','caja de persianas'],'pt.ff':['encuentro fachada forjado','frente de forjado'],'pt.fc':['encuentro fachada cubierta'],'pt.fa':['encuentro fachada suelo','encuentro fachada suelo en contacto aire','suelo en contacto con el aire'],'pt.fs':['encuentro fachada solera','solera'],
 'cr.lg':['longitud','largo'],'cr.ha':['alto','altura'],'cr.esp':['espesor'],'cr.eai':['espesor del aislamiento','espesor de aislamiento'],
-'hu.cr':['cerramiento'],'hu.ud':['unidades','cantidad'],'hu.mar':['carpinteria','marco'],'hu.pm':['porcentaje de marco'],'hu.vid':['cristal','vidrio'],'hu.perm':['permeabilidad'],
+'hu.cr':['cerramiento'],'hu.ud':['unidades','cantidad'],'hu.mar':['carpinteria','marco'],'hu.pm':['porcentaje de marco'],'hu.vid':['cristal','vidrio'],
 'es.nom':['estancia','tipo de estancia'],'es.ref':['planta','nombre'],'es.la':['largo','fondo'],'es.alt':['altura','alto'],'es.sv':['superficie de ventilacion'],'es.si':['superficie de iluminacion'],'es.hum':['humedad','humedades'],
 'cd.dorm':['dormitorios','habitaciones'],'cd.bano':['banos','aseos'],'cd.agua':['agua'],'cd.san':['saneamiento'],'cd.elec':['electricidad','boletin'],'cd.estr':['estructura'],'cd.cub':['cubierta'],
 'ah.hay':['presencia general','hay amianto','amianto general'],'am.elem':['elemento'],'am.ubi':['ubicacion','donde'],'am.est':['estado','conservacion'],'am.can':['cantidad','metros'],
 'acs.anio':['ano'],'cal.anio':['ano'],'ref.anio':['ano'],'ref.pot':['potencia'],'ilu.w':['potencia']};
-// Casillas quitadas de General y Envolvente: si alguien las dicta, se ignoran en vez de acabar en otra casilla («dirección del propietario…» cambiaría la dirección de la visita)
+// Casillas quitadas de General, Envolvente, Huecos y Equipos: si alguien las dicta, se ignoran en vez de acabar en otra casilla («dirección del propietario…» cambiaría la dirección de la visita)
 const GONE=['nombre de la visita','nombre','zona climatica','zona','numero de plantas','plantas','orientacion fachada principal','orientacion de la fachada','orientacion','observaciones',...['propietario','propietaria'].flatMap(p=>['telefono','email','correo','correo electronico','direccion','domicilio','localidad','poblacion','codigo postal','cp'].map(c=>c+(p=='propietario'?' del ':' de la ')+p)),'domicilio','localidad',...['telefono','email','correo','telefono o email','telefono y email'].flatMap(c=>[c+' de quien encarga',c+' del cliente']),'notas del encargo','notas de encargo'];
-const GONEC=['nombre referencia','nombre','referencia','en contacto con','contacto','composicion','capas','camara de aire','color exterior','color','notas'];
+const GONEC=['nombre referencia','nombre','referencia','en contacto con','contacto','composicion','capas','camara de aire','color exterior','color','notas'],GONEH=['orientacion','lamas tipo','tipo de lamas','permeabilidad al aire','permeabilidad','notas'],GONEQ={acs:['rendimiento','notas'],cal:['rendimiento','emisores','regulacion','notas'],ref:['eer','notas'],ilu:['control','notas']};
 const GRP={acs:['agua caliente sanitaria','agua caliente','acs'],cal:['calefaccion'],ref:['refrigeracion','aire acondicionado','climatizacion'],ilu:['iluminacion'],ren:['energias renovables','renovables']};
 const NEWN={cr:['cerramiento','fachada','cubierta','suelo','medianera','particion'],hu:['hueco','ventana','puerta','lucernario'],am:['elemento','material']};
 const TABN={general:'g',envolvente:'cr',cerramientos:'cr',huecos:'hu',ventanas:'hu',equipos:'eq',instalaciones:'eq',estancias:'es',cedula:'es',croquis:'cq',plano:'cq',amianto:'am',resumen:'rs',dropbox:'db'};
@@ -417,9 +419,9 @@ function labAl(l){let a=nz(l).replace(/\(.*?\)/g,'').replace(/nº/g,'numero').re
 function vAliases(){const A=[],fl=(pre,list)=>F[pre].forEach(f=>{const k=pre+'.'+f[0];[...labAl(f[1]),...(SYN[k]||[])].forEach(a=>A.push({a,t:'f',pre,list,f}))});
  if(tab=='g'){fl('tr');fl('trn');fl('g');fl('en');GONE.forEach(a=>A.push({a,t:'o'}))}
  else if(tab=='cr'){fl('pt');fl('cr','cr');GONEC.forEach(a=>A.push({a,t:'o'}))}
- else if(tab=='hu')fl('hu','hu');
+ else if(tab=='hu'){fl('hu','hu');GONEH.forEach(a=>A.push({a,t:'o'}))}
   else if(tab=='am'){fl('ah');fl('am','am')}
- else if(tab=='eq'){F[vgrp].forEach(f=>[...labAl(f[1]),...(SYN[vgrp+'.'+f[0]]||[])].forEach(a=>A.push({a,t:'f',pre:vgrp,f})));Object.entries(GRP).forEach(([g,ws])=>ws.forEach(a=>A.push({a,t:'g',g})))}
+ else if(tab=='eq'){(GONEQ[vgrp]||[]).forEach(a=>A.push({a,t:'o'}));F[vgrp].forEach(f=>[...labAl(f[1]),...(SYN[vgrp+'.'+f[0]]||[])].forEach(a=>A.push({a,t:'f',pre:vgrp,f})));Object.entries(GRP).forEach(([g,ws])=>ws.forEach(a=>A.push({a,t:'g',g})))}
  if(NEWN[tab])NEWN[tab].forEach(n=>['nuevo','nueva','otro','otra','anadir','anade','agregar'].forEach(w=>A.push({a:w+' '+n,t:'n',n})));
  if(tab=='g'){['buscar en catastro','buscar en el catastro','consultar catastro','consultar el catastro'].forEach(a=>A.push({a,t:'c'}));['direccion para catastro','direccion para el catastro','direccion del catastro','direccion de catastro','direccion catastro','direccion para buscar'].forEach(a=>A.push({a,t:'cq'}))}
  Object.entries(TABN).forEach(([n,t])=>['pestana ','ir a ','ve a ','vamos a '].forEach(w=>A.push({a:w+n,t:'t',tab:t})));
