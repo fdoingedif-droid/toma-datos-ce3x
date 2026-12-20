@@ -231,7 +231,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v66';
+const APPV='v67';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -382,7 +382,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='emp'){empGen(b);return}
  else if(a=='cqmic'){cqDict();return}
  else if(a=='cat'){const[d,m,p]=cqVal(),rc=d.replace(/[\s.\-]/g,'').toUpperCase();if(/^[0-9A-Z]{14}([0-9A-Z]{6})?$/.test(rc)&&/\d{4}/.test(rc)&&!/\s[a-zA-Z]{4,}/.test(d)){catRun(b,rc);return}if(!d){msg('Escribe la calle y el número.');$('#cqi')?.focus();return}if(!m){msg('Falta el municipio.');$('#cqmu')?.focus();return}if(!p){msg('Falta la provincia.');$('#cqpr')?.focus();return}catRun(b,[d,m,p].join(', '));return}
- else if(a=='catc'){const rc=b.dataset.rc;document.querySelectorAll('[data-a=catc]').forEach(x=>x.disabled=true);b.textContent='Consultando…';catRC(rc).then(r=>r.choices?msg('Catastro: elige otro inmueble.'):catDone(r)).catch(x=>{msg('Catastro: '+x.message);document.querySelectorAll('[data-a=catc]').forEach(x=>x.disabled=false);b.textContent=b.dataset.lb});return}
+ else if(a=='catc'){const rc=b.dataset.rc;document.querySelectorAll('[data-a=catc]').forEach(x=>x.disabled=true);b.textContent='Consultando…';const rst=()=>{document.querySelectorAll('[data-a=catc]').forEach(x=>x.disabled=false);b.textContent=b.dataset.lb};catRC(rc).then(r=>{if(r.choices){msg('Catastro: elige otro inmueble.');rst()}else catDone(r)}).catch(x=>{msg('Catastro: '+x.message);rst()});return}
  else if(a=='eye'){const i=$('#dbp'),sh=i.type=='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁';b.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña');i.focus();return}
  else if(a=='sua'||a=='sud'){if(a=='sua')v.su[k].push({});else v.su[k].splice(i,1);save();RK();return}
  else if(a=='dbt'){const p=$('#dbp').value.trim();if(!p){msg('Escribe la contraseña del equipo.');return}b.disabled=true;b.textContent='Activando…';dbxTeam(p).then(()=>R()).catch(x=>{msg('No se pudo activar: '+x.message);b.disabled=false;b.textContent='Activar'});return}
