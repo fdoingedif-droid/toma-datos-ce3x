@@ -239,7 +239,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v70';
+const APPV='v71';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -639,8 +639,8 @@ function catDone(r){const v=r.v;cqD.delete(v);RK();if(r.info&&cur()===v&&$('#cqr
 // Al encontrar el inmueble en el Catastro, descarga sola la foto de fachada y los planos de emplazamiento (una vez por referencia catastral).
 async function catFotos(v){if(navigator.onLine===false)return;let rc;try{rc=rc14(v)}catch(e){return}
  const ok=[],ko=[],job=[];
- if(v.g.fcr!==rc)job.push(fachCore(v).then(()=>ok.push('foto de fachada'),e=>ko.push('fachada: '+e.message)));
- if(v.g.ecr!==rc)job.push(empCore(v).then(t=>ok.push('emplazamiento ('+t+')'),e=>ko.push('emplazamiento: '+e.message)));
+ if(v.g.fcr!==rc&&!(v.g.fcr==null&&((v.ff||{}).fx||[]).includes('Fachada del edificio (foto del Catastro).')))job.push(fachCore(v).then(()=>ok.push('foto de fachada'),e=>ko.push('fachada: '+e.message)));
+ if(v.g.ecr!==rc&&!(v.g.ecr==null&&v.g.llr===rc&&((v.fe||{}).fo||[]).length))job.push(empCore(v).then(t=>ok.push('emplazamiento ('+t+')'),e=>ko.push('emplazamiento: '+e.message)));
  if(!job.length)return;msg('Descargando fotos del Catastro…',1);await Promise.all(job);if(cur()===v)RK();
  msg((ok.length?'✓ Del Catastro: '+ok.join(' y ')+'. Están en la pestaña General.':'')+(ko.length?(ok.length?' ':'')+'No se pudo traer: '+ko.join('; ')+'.':''),ok.length>0&&!ko.length)}
 R();
