@@ -68,14 +68,19 @@ tr:[['cee','Certificado energético','c'],['chb','Cédula de habitabilidad','c']
 trn:[['cee','Notas del certificado energético','a'],['chb','Notas de la cédula de habitabilidad','a'],['ami','Notas del certificado de amianto','a']],
 ah:[['hay','Presencia general de amianto','s',O('Sí|No|No determinado')],['bue','En buen estado','c'],['mal','En mal estado','c'],['obs','Observaciones','a']],
 am:[['elem','Elemento','s',O('Cubierta de fibrocemento|Depósito de agua|Bajantes o tuberías|Conductos de ventilación|Revestimiento o falso techo|Suelos vinílicos|Otro')],['ubi','Ubicación','t'],['pres','Presencia','s',O('Sí|No|Probable, a analizar')],['est','Estado de conservación','s',O('Bueno|Deterioro leve|Deterioro grave|Friable o dañado')],['can','Cantidad (m² o m)','t'],['obs','Notas','t']]};
+// Calefacción y refrigeración van en un solo cuadro; v.cl.modo dice cuáles hay.
+const CLM=['Solo calefacción','Solo refrigeración','Calefacción y refrigeración'];
+const clMode=v=>{v.cl=v.cl||{};if(!CLM.includes(v.cl.modo)){const h=o=>Object.values(o||{}).some(Boolean),a=h(v.cal),b=h(v.ref);v.cl.modo=a&&!b?CLM[0]:b&&!a?CLM[1]:CLM[2]}return v.cl.modo};
+const clOn=(v,k)=>{const m=clMode(v);return m==CLM[2]||m==(k=='cal'?CLM[0]:CLM[1])};
+const clInc=(v,k)=>{if(!clOn(v,k))v.cl.modo=CLM[2]};
 const EQ=[['acs','Agua caliente sanitaria'],['cal','Calefacción'],['ref','Refrigeración'],['ilu','Iluminación (terciario)'],['ren','Energías renovables']];
 const $=s=>document.querySelector(s),n=x=>parseFloat(x)||0;
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const nv=()=>({id:Date.now(),pt:{},g:{},cr:[],hu:[],es:[],am:[],cd:{},ah:{},en:{},tr:{},acs:{},cal:{},ref:{},ilu:{},ren:{}});
+const nv=()=>({id:Date.now(),pt:{},g:{},cr:[],hu:[],es:[],am:[],cd:{},ah:{},en:{},tr:{},acs:{},cal:{},ref:{},ilu:{},ren:{},cl:{}});
 let D=null,tab='g';
 try{D=JSON.parse(localStorage.getItem('ce3x'))}catch(e){}
 if(!D||!D.v||!D.v.length)D={v:[nv()],c:0};
-const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt','ff','fe','tr','trn'].forEach(k=>v[k]=v[k]||{});v.hu.forEach(h=>{if(h.pm==null||h.pm==='')h.pm='15'});v.su=v.su||{emt:'E-M',ch:[{}],h:[{}],ot:[]};return v};
+const cur=()=>{const v=D.v[D.c];['es','am'].forEach(k=>v[k]=v[k]||[]);['cd','ah','en','pt','ff','fe','tr','trn','cl'].forEach(k=>v[k]=v[k]||{});v.hu.forEach(h=>{if(h.pm==null||h.pm==='')h.pm='15'});v.su=v.su||{emt:'E-M',ch:[{}],h:[{}],ot:[]};return v};
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.style.borderColor=m.style.color=ok?'var(--ac)':'var(--dg)';if(t)setTimeout(()=>{if(m.textContent==t)m.textContent=''},ok?6000:9000)};
 const save=()=>{try{localStorage.setItem('ce3x',JSON.stringify(D));return 1}catch(e){msg('No hay espacio para guardar: borra fotos o visitas antiguas.');return 0}};
 const lab=(v,i)=>v.g.dir||v.g.nom||'Visita '+(i+1);
@@ -133,7 +138,7 @@ function sum(v,mk){const L=[],ln=(fs,o)=>fs.map(f=>o[f[0]]?f[1]+': '+o[f[0]]:'')
  const ha={},fa={},ar=huAr;
  L.push('','HUECOS');if(mk&&v.hu.length)L.push('\u0001hu');v.hu.forEach((c,i)=>{mk||L.push((i+1)+'. '+ln(F.hu,c)+' · Área total: '+ar(c).toFixed(2)+' m²');const o=huOri(v,c);ha[o]=(ha[o]||0)+ar(c)});
  v.cr.forEach(c=>{if(c.tipo=='Fachada'){const o=c.ori||'?';fa[o]=(fa[o]||0)+n(c.sup)}});
- EQ.forEach(([k,t])=>{const s=ln(F[k],v[k]);s&&L.push('',t.toUpperCase(),s)});
+ {let ch=0;EQ.forEach(([k,t])=>{const c=k=='cal'||k=='ref';if(c&&!clOn(v,k))return;const s=ln(F[k],v[k]);if(s&&c&&!ch++)L.push('','CALEFACCIÓN Y REFRIGERACIÓN: '+clMode(v));s&&L.push('',t.toUpperCase(),s)})}
  const su=v.su||{ch:[],h:[],ot:[]},sl=[];if(n(su.em))sl.push((su.emt||'E-M')+': '+su.em+' m²');if(n(su.c))sl.push('C: '+su.c+' m²');su.ch.forEach((x,i)=>n(x.m)&&sl.push('CH '+(i+1)+': '+x.m+' m²'));su.h.forEach((x,i)=>n(x.m)&&sl.push('H '+(i+1)+': '+x.m+' m²'));su.ot.forEach(x=>(n(x.m)||x.d)&&sl.push((x.d||'Otros')+': '+(x.m||0)+' m²'));
  if(sl.length)L.push('','SUPERFICIES (CÉDULA)',...sl,'Total: '+suTot(su).toFixed(2)+' m²');
  if(v.es.length||Object.keys(v.cd).length){L.push('','CÉDULA DE HABITABILIDAD');F.cd.forEach(f=>v.cd[f[0]]&&L.push(f[1]+': '+v.cd[f[0]]));v.es.forEach((c,i)=>L.push((i+1)+'. '+ln(F.es,c)+' · Superficie: '+sp(c).toFixed(2)+' m²'));L.push('Superficie útil total: '+v.es.reduce((a,c)=>a+sp(c),0).toFixed(2)+' m²')}
@@ -152,7 +157,7 @@ function R(keep){
  if(tab=='g')h=card('Trabajos a realizar',F.tr.map(f=>`<div class="trw">${fld(f,v.tr[f[0]],'tr.'+f[0]).replace(' w"','"')}<textarea data-p="trn.${f[0]}" rows="2" placeholder="Notas" aria-label="Notas de ${esc(f[1].toLowerCase())}">${esc(v.trn[f[0]])}</textarea></div>`).join(''))+cqBox(v)+card('Datos generales',F.g.map(f=>fld(f,v.g[f[0]],'g.'+f[0])).join(''))+card('Propietario y encargo',F.en.map(f=>fld(f,v.en[f[0]],'en.'+f[0])).join(''))+fotoCards(v);
  else if(tab=='cr')h=card('Puentes térmicos',F.pt.map(f=>fld(f,v.pt[f[0]],'pt.'+f[0])).join(''))+list('cr',v);
  else if(tab=='hu')h=list(tab,v);
- else if(tab=='eq')h=EQ.map(([k,t])=>card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
+ else if(tab=='eq')h=EQ.map(([k,t])=>k=='ref'?'':k=='cal'?card('Calefacción y refrigeración',`<label class="w">Instalación<select data-p="cl.modo">${CLM.map(x=>`<option${x==clMode(v)?' selected':''}>${x}</option>`).join('')}</select></label>`+['cal','ref'].map(g=>`<div id="cl-${g}" class="w gr" style="display:${clOn(v,g)?'':'none'}"><p class="sm w" style="margin:8px 0 0"><b>${g=='cal'?'Calefacción':'Refrigeración'}</b></p>${F[g].map(f=>fld(f,v[g][f[0]],g+'.'+f[0])).join('')}</div>`).join('')):card(t,F[k].map(f=>fld(f,v[k][f[0]],k+'.'+f[0])).join(''))).join('');
  else if(tab=='es')h=suCard(v)+(v.es.length?'<p class="sm">Estancias guardadas:</p>'+list('es',v)+totalEs(v):'');
  else if(tab=='cq')h=croquis(v);
  else if(tab=='db')h=dbCard(v);
@@ -160,7 +165,7 @@ function R(keep){
  else h=tblHTML(tbl(v,'cr'),'Cerramientos')+tblHTML(tbl(v,'hu'),'Huecos')+`<section><h2>Resumen</h2><p class="sm">Copia o comparte el texto. Incluye CE3X, cédula y amianto; las fotos y el plano no van en el texto.</p><textarea id="out" readonly>${esc(sum(v))}</textarea><button class="b p add" style="margin:10px 0 0;border-style:solid;color:var(--on)" data-a="cp">Copiar resumen</button><button class="b add" style="margin:8px 0 0;border-style:solid" data-a="sh">Compartir</button></section>`+dbCard(v);
  $('#m').innerHTML=h;if(tab=='rs'||tab=='db'){prep(v);dbxLink();dbxWho()}if(!keep)window.scrollTo(0,0)}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
- const k=p.split('.');let o=cur();const ks=p.startsWith('cr.')?crKeep(o):null;while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(ks)ks();if(p.startsWith('g.')&&$('#gma'))$('#gma').href=gmU(cur());if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}if(p.startsWith('su.')&&$('#sut'))$('#sut').textContent=suTot(cur().su).toFixed(2);if(p=='ah.hay'&&$('#ahe'))$('#ahe').style.display=o.hay=='Sí'?'flex':'none';if((p=='ah.bue'||p=='ah.mal')&&o[k[0]]){const q=p=='ah.bue'?'mal':'bue';o[q]='';const c=document.querySelector('[data-p="ah.'+q+'"]');if(c)c.checked=false}save()});
+ const k=p.split('.');let o=cur();const ks=p.startsWith('cr.')?crKeep(o):null;while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.type=='checkbox'?(e.target.checked?'Sí':''):e.target.value;if(ks)ks();if(p.startsWith('g.')&&$('#gma'))$('#gma').href=gmU(cur());if(p.startsWith('cr.')&&(k[0]=='lg'||k[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0){o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);const s=document.querySelector('[data-p="'+p.replace(/\.(lg|ha)$/,'.sup')+'"]');if(s)s.value=o.sup}if(p.startsWith('su.')&&$('#sut'))$('#sut').textContent=suTot(cur().su).toFixed(2);if(p=='cl.modo')['cal','ref'].forEach(g=>{const d=$('#cl-'+g);if(d)d.style.display=clOn(cur(),g)?'':'none'});if(p=='ah.hay'&&$('#ahe'))$('#ahe').style.display=o.hay=='Sí'?'flex':'none';if((p=='ah.bue'||p=='ah.mal')&&o[k[0]]){const q=p=='ah.bue'?'mal':'bue';o[q]='';const c=document.querySelector('[data-p="ah.'+q+'"]');if(c)c.checked=false}save()});
 $('#sel').addEventListener('change',e=>{D.c=+e.target.value;save();R()});
 const pt=(s,e)=>{const q=s.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(s.getScreenCTM().inverse())};
 // Plano de líneas rectas: v.tz = trazos (puntos en metros); «Borrar lo último» quita el último.
@@ -231,7 +236,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v68';
+const APPV='v69';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -483,7 +488,7 @@ function vMail(s){s=nz(s).replace(/\b(arroba|at)\b/g,'@').replace(/\bguion bajo\
 function vSet(x,val){const v=cur(),f=x.f;let o,pa;
  if(x.list){if(!v[x.list].length)v[x.list].push({});const i=v[x.list].length-1;o=v[x.list][i];pa=`${x.list}.${i}.${f[0]}`}else{o=v[x.pre];pa=`${x.pre}.${f[0]}`}
  let r;if(f[2]=='c'){o[f[0]]=/^(no|sin|quit|desmarc|ningun)/.test(nz(val||''))?'':'Sí';if(x.pre=='ah'&&o[f[0]]){o[f[0]=='bue'?'mal':'bue']='';o.hay='Sí'}return {ok:f[1]+(o[f[0]]?' ✓':' ✗'),pa}}if(f[2]=='n')r=/\(m\)$/.test(f[1])?vMet(val):vNum(val);else if(f[2]=='s')r=vOpt(x.list=='hu'&&f[0]=='cr'?crOpts(v,o.cr):f[3],val);else if(f[2]=='d')r=vDate(val);else if(f[2]=='e')r=vMail(val);else if(f[0]=='pdni')r=txtNum(val).replace(/[\s.\-]/g,'').toUpperCase();else if(/^(cp|ref)$/.test(f[0])&&x.pre!='es')r=digJoin(txtNum(val)).toUpperCase().replace(/\s+/g,f[0]=='ref'?'':' ');else{val=txtNum(val);if(f[0]=='dir')val=ordNum(val);r=val?val[0].toUpperCase()+val.slice(1):null}
- if(r==null||r==='')return {err:f[1]};o[f[0]]=r;
+ if(r==null||r==='')return {err:f[1]};o[f[0]]=r;if(x.pre=='cal'||x.pre=='ref')clInc(v,x.pre);
  if(x.pre=='cr'&&(f[0]=='lg'||f[0]=='ha')&&n(o.lg)>0&&n(o.ha)>0)o.sup=+(n(o.lg)*n(o.ha)).toFixed(2);return {ok:f[1],pa}}
 function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[],gone=[];let pos=0,last=null,did=0,vcat=0;
  while(pos<N.length){const A=vAliases(),m=vFind(N,pos,A);if(!m)break;const x=m.x;
