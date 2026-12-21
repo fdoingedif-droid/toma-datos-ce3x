@@ -194,19 +194,19 @@ function gmU(v){const rc=(v.g.ref||'').replace(/\s/g,''),q=[v.g.dir,v.g.mun,v.g.
 function fotoCards(v){
  return `<section><h2>Fotos de fachada</h2><p class="sm">Trae la foto oficial del Catastro, o abre Google Maps (Street View), haz una captura de pantalla de la fachada y añádela. Con ✂ Recortar dejas solo el edificio y quitas lo de alrededor.</p><button class="b p add" style="border-style:solid;color:var(--on);margin:0 0 8px" data-a="fcat">Traer foto de fachada del Catastro</button><a class="b add" style="display:block;text-align:center;border-style:solid;margin:0 0 4px;text-decoration:none;color:var(--ac)" id="gma" href="${esc(gmU(v))}" target="_blank" rel="noopener">Abrir Google Maps / Street View</a>${fotos(v.ff,'ff')}</section>`
  +`<section><h2>Emplazamiento (escala 1:1000)</h2><p class="sm">Genera dos planos centrados en la parcela: ortofoto con el parcelario y plano catastral. En el PDF (A4) quedan a escala 1:1000 y llevan barra de escala y norte. Necesita la referencia catastral.</p><button class="b p add" style="border-style:solid;color:var(--on);margin:0 0 4px" data-a="emp">Generar emplazamiento 1:1000</button>${fotos(v.fe,'fe')}</section>`}
-function rc14(){const rc=(cur().g.ref||'').replace(/\s/g,'').toUpperCase();if(rc.length<14)throw Error('falta la referencia catastral: usa antes «Buscar en Catastro»');return rc.slice(0,14)}
+function rc14(v=cur()){const rc=(v.g.ref||'').replace(/\s/g,'').toUpperCase();if(rc.length<14)throw Error('falta la referencia catastral: usa antes «Buscar en Catastro»');return rc.slice(0,14)}
 async function getBlobImg(url,what){let r;try{r=await fetch(url)}catch(e){throw Error('no se pudo descargar '+what+' (sin conexión o servicio bloqueado)')}if(!r.ok)throw Error(what+' no disponible ('+r.status+')');const b=await r.blob();if(b.size<200||!/^image\//.test(b.type||'image/'))throw Error('no hay '+what);const u=URL.createObjectURL(b);try{const im=await imgLoad(u);return im}finally{setTimeout(()=>URL.revokeObjectURL(u),5000)}}
 function addPh(k,url,desc,v){const o=v[k];o.fo=o.fo||[];o.fx=o.fx||[];o.fo.push(url);o.fx[o.fo.length-1]=desc;if(!save()){o.fo.pop();o.fx.length=o.fo.length;return 0}return 1}
-async function fachCat(b){const t0=b.textContent;b.disabled=true;b.textContent='Descargando…';
- try{const v=cur(),rc=rc14(),im=await getBlobImg('https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral='+rc,'la foto de fachada del Catastro');
+async function fachCore(v){const rc=rc14(v),im=await getBlobImg('https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral='+rc,'la foto de fachada del Catastro');
   const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*s;c.height=im.naturalHeight*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  if(addPh('ff',c.toDataURL('image/jpeg',.8),'Fachada del edificio (foto del Catastro).',v))msg('✓ Foto de fachada añadida. Usa ✂ Recortar si quieres dejar solo el edificio.',1)}
+  if(!addPh('ff',c.toDataURL('image/jpeg',.8),'Fachada del edificio (foto del Catastro).',v))throw Error('no hay espacio para guardar la foto');v.g.fcr=rc;save()}
+async function fachCat(b){const t0=b.textContent;b.disabled=true;b.textContent='Descargando…';
+ try{await fachCore(cur());msg('✓ Foto de fachada añadida. Usa ✂ Recortar si quieres dejar solo el edificio.',1)}
  catch(e){msg('Fachada: '+e.message+'. Usa Google Maps y añade una captura.')}
  b.disabled=false;b.textContent=t0;RK()}
 function findXY(o){if(!o||typeof o!='object')return null;if(o.xcen!=null&&o.ycen!=null)return {x:+o.xcen,y:+o.ycen};for(const k in o){const r=findXY(o[k]);if(r)return r}return null}
 async function catLL(rc){let j;try{j=await (await fetch(CC+'?'+new URLSearchParams({SRS:'EPSG:4326',RefCat:rc}))).json()}catch(e){throw Error('no hay conexión con el Catastro')}const p=findXY(j);if(!p||!p.x)throw Error('el Catastro no devuelve coordenadas para '+rc);return {lon:p.x,lat:p.y}}
-async function empGen(b){const t0=b.textContent;b.disabled=true;b.textContent='Generando planos…';
- try{const v=cur(),rc=rc14(),ll=await catLL(rc);v.g.lat=ll.lat.toFixed(6);v.g.lon=ll.lon.toFixed(6);v.g.llr=rc;save();
+async function empCore(v){const rc=rc14(v),ll=await catLL(rc);v.g.lat=ll.lat.toFixed(6);v.g.lon=ll.lon.toFixed(6);v.g.llr=rc;save();
   // A4: la imagen ocupa 176 mm de ancho en el PDF -> 176 m de terreno a 1:1000
   const GW=176,GH=132,PX=6,W=GW*PX,H=GH*PX,dx=GW/2/(111320*Math.cos(ll.lat*Math.PI/180)),dy=GH/2/110574,bb=[ll.lon-dx,ll.lat-dy,ll.lon+dx,ll.lat+dy].map(z=>z.toFixed(7)).join(',');
   const wms=(base,lay,fmt,tr)=>base+'?'+new URLSearchParams({SERVICE:'WMS',VERSION:'1.1.1',REQUEST:'GetMap',LAYERS:lay,STYLES:'',SRS:'EPSG:4326',BBOX:bb,WIDTH:W,HEIGHT:H,FORMAT:fmt,...(tr?{TRANSPARENT:'TRUE'}:{})});
@@ -221,7 +221,10 @@ async function empGen(b){const t0=b.textContent;b.disabled=true;b.textContent='G
   let n=0;const dir=[v.g.dir,v.g.mun].filter(Boolean).join(', ');
   if(io.status=='fulfilled'&&addPh('fe',mk([io.value,...(ic.status=='fulfilled'?[ic.value]:[])],1),`Emplazamiento sobre ortofoto (PNOA, IGN)${ic.status=='fulfilled'?' con parcelario catastral':''}. ${dir}. Escala aprox. 1:1000.`,v))n++;
   if(ic.status=='fulfilled'&&addPh('fe',mk([ic.value],0),`Plano catastral de emplazamiento. ${dir}. Ref. catastral ${rc}. Escala aprox. 1:1000.`,v))n++;
-  msg(n?'✓ Emplazamiento generado ('+n+' plano'+(n>1?'s':'')+').'+(io.status!='fulfilled'?' La ortofoto no se pudo descargar.':ic.status!='fulfilled'?' El plano del Catastro no se pudo descargar.':''):'No hay espacio para guardar los planos.',n>0)}
+  if(!n)throw Error('no hay espacio para guardar los planos');v.g.ecr=rc;save();
+  return n+' plano'+(n>1?'s':'')+(io.status!='fulfilled'?' (la ortofoto no se pudo descargar)':ic.status!='fulfilled'?' (el plano del Catastro no se pudo descargar)':'')}
+async function empGen(b){const t0=b.textContent;b.disabled=true;b.textContent='Generando planos…';
+ try{msg('✓ Emplazamiento generado: '+await empCore(cur())+'.',1)}
  catch(e){msg('Emplazamiento: '+e.message)}
  b.disabled=false;b.textContent=t0;RK()}
 let cpS=null;
@@ -236,7 +239,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v69';
+const APPV='v70';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -632,7 +635,14 @@ async function catRun(b,q){const v=cur();b.disabled=true;const t0=b.textContent;
   catDone(r)}
  catch(e){msg('Catastro: '+e.message)}finally{b.disabled=false;b.textContent=t0}}
 function catDone(r){const v=r.v;cqD.delete(v);RK();if(r.info&&cur()===v&&$('#cqr'))$('#cqr').innerHTML=`<p class="sm" style="margin:10px 0 0">${esc(r.info)}</p>`;msg('✓ Datos del Catastro: '+(r.done.length?r.done.join(', '):'nada nuevo (las casillas ya tenían datos)')+'. Revisa y completa el resto en la visita.',1);
- if(dbx().rt&&navigator.onLine!==false)prep(v,1).then(fs=>dbxUp(v,{},fs))}
+ catFotos(v).then(()=>{if(dbx().rt&&navigator.onLine!==false)prep(v,1).then(fs=>dbxUp(v,{},fs))})}
+// Al encontrar el inmueble en el Catastro, descarga sola la foto de fachada y los planos de emplazamiento (una vez por referencia catastral).
+async function catFotos(v){if(navigator.onLine===false)return;let rc;try{rc=rc14(v)}catch(e){return}
+ const ok=[],ko=[],job=[];
+ if(v.g.fcr!==rc)job.push(fachCore(v).then(()=>ok.push('foto de fachada'),e=>ko.push('fachada: '+e.message)));
+ if(v.g.ecr!==rc)job.push(empCore(v).then(t=>ok.push('emplazamiento ('+t+')'),e=>ko.push('emplazamiento: '+e.message)));
+ if(!job.length)return;msg('Descargando fotos del Catastro…',1);await Promise.all(job);if(cur()===v)RK();
+ msg((ok.length?'✓ Del Catastro: '+ok.join(' y ')+'. Están en la pestaña General.':'')+(ko.length?(ok.length?' ':'')+'No se pudo traer: '+ko.join('; ')+'.':''),ok.length>0&&!ko.length)}
 R();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Pantalla completa: si la app no está ya instalada a pantalla completa, la activa al tocar una zona neutra o una pestaña (solo con el dedo: en el ordenador no se fuerza)
