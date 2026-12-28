@@ -242,7 +242,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v78';
+const APPV='v79';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -378,7 +378,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(b.dataset.l&&!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.arm='';b.textContent=b.dataset.l},3000);return}
  if(b.dataset.arm){b.dataset.arm='';b.textContent=b.dataset.l}
  if(a=='tab')tab=b.dataset.t;
- else if(a=='add'||a=='dup'||a=='dl'){const ks=crKeep(v);if(a=='add')v[k].push({});else if(a=='dl')v[k].splice(i,1);else{const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(c.fx)c.fx=[...c.fx];if(k=='es'){delete c.x;delete c.y;delete c.cid}if(cpN(k)&&vacio(v[k][i+1]))Object.assign(v[k][i+1],c);else v[k].splice(i+1,0,c)}ks();const g=save();RK();if(a=='dup'&&cpN(k)){const el=document.querySelector(`[data-p^="${k}.${i+1}."]`),sc=el&&el.closest('section');if(sc){const hd=document.querySelector('header');sc.style.scrollMarginTop=((hd?hd.offsetHeight:0)+8)+'px';sc.scrollIntoView({block:'start',behavior:'smooth'});sc.style.outline='3px solid var(--ac)';setTimeout(()=>sc.style.outline='',1800)}if(g)msg('✓ Copiado en '+NM[k].toLowerCase()+' '+(i+2)+'. Cambia solo lo que sea distinto.',1)}return}
+ else if(a=='add'||a=='dup'||a=='dl'){const ks=crKeep(v);if(a=='add')v[k].push({});else if(a=='dl')v[k].splice(i,1);else{const c={...v[k][i]};if(c.fo)c.fo=[...c.fo];if(c.fx)c.fx=[...c.fx];if(k=='es'){delete c.x;delete c.y;delete c.cid}if(cpN(k)&&vacio(v[k][i+1]))Object.assign(v[k][i+1],c);else v[k].splice(i+1,0,c)}ks();const g=save();RK();if(a=='dup'&&cpN(k)){const el=document.querySelector(`[data-p^="${k}.${i+1}."]`),sc=el&&el.closest('section');if(sc){const hd=document.querySelector('header');sc.style.scrollMarginTop=((hd?hd.offsetHeight:0)+8)+'px';setTimeout(()=>sc.scrollIntoView({block:'start',behavior:'smooth'}),400);/* tras las vueltas a la posición de RK (hasta 350 ms), que si no cortan el desplazamiento */sc.style.outline='3px solid var(--ac)';setTimeout(()=>sc.style.outline='',2200)}if(g)msg('✓ Copiado en '+NM[k].toLowerCase()+' '+(i+2)+'. Cambia solo lo que sea distinto.',1)}return}
  else if(a=='fd'){const o=phO(v,b.dataset.i);o.fo.splice(+b.dataset.j,1);(o.fx||[]).splice(+b.dataset.j,1);save();RK();return}
  else if(a=='cpn'){try{navigator.clipboard.writeText(fname(v)).catch(()=>{})}catch(x){}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar nombre de carpeta',1500);return}
  else if(a=='dbx'){dbxUp(v,b);return}
