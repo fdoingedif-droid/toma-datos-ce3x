@@ -242,7 +242,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v79';
+const APPV='v80';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -508,7 +508,7 @@ function vProcess(text){const O=[...text],N=O.map(nzc),ok=[],bad=[],gone=[];let 
   const nx=vFind(N,m.e,A),end=nx?nx.i:N.length,val=vClean(O.slice(m.e,end).join(''),x.t=='f'&&/^(mun|prov)$/.test(x.f[0]));// «El Prat», «La Garriga», «A Coruña»: el artículo es parte del nombre
   if(val||x.f[2]=='c'){const ks=crKeep(cur()),r=vSet(x,val);ks();if(r.ok){ok.push(r.ok);last=r.pa;did=1}else bad.push(r.err)}
   pos=end}
- if(did){save();RK();if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',1800)}}if(vcat)setTimeout(()=>{const cb=document.querySelector('[data-a=cat]');if(cb)cb.click()},150)}
+ if(did){save();RK();if(last){const el=document.querySelector(`[data-p="${last}"]`);if(el){setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),400);/* tras las vueltas a la posición de RK */el.style.outline='3px solid var(--ac)';setTimeout(()=>el.style.outline='',2200)}}if(vcat)setTimeout(()=>{const cb=document.querySelector('[data-a=cat]');if(cb)cb.click()},150)}
  vInfo((ok.length?'✓ '+ok.join(', '):'')+(bad.length?(ok.length?' · ':'')+'No entendí el valor de: '+bad.join(', '):'')+(gone.length?(ok.length||bad.length?' · ':'')+'Casilla quitada, no se guarda: '+gone.join(', '):'')+(!ok.length&&!bad.length&&!gone.length?'No he reconocido ninguna casilla en: «'+text.trim()+'»':''))}
 let rec=null,von=false;
 const vInfo=t=>{const b=$('#vb');b.querySelector('i').textContent=t};
