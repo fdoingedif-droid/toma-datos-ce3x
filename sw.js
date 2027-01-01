@@ -1,5 +1,5 @@
 // Cambia la versión al publicar cambios para que los móviles descarguen la nueva app.
-const CACHE = 'ce3x-v84';
+const CACHE = 'ce3x-v85';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

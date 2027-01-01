@@ -246,7 +246,7 @@ function cropApply(){const S=cpS;if(!S)return;const im=S.im,w=im.naturalWidth,h=
  $('#cpm').remove();cpS=null;RK()}
 const fname=v=>(v.g.dir||v.g.nom||'Visita').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'Visita';
 // --- Dropbox: subida directa (OAuth PKCE con código copiado, válido también en iPhone) ---
-const APPV='v84';
+const APPV='v85';
 const DBX_KEY='1962msufbv4z80w',DK='ce3x-dbx',DBD='/Bubis/Visitas';
 // Acceso del equipo: el permiso de Dropbox va cifrado (AES-GCM + PBKDF2) y solo se abre con la contraseña del equipo.
 const DBX_TEAM={s:'oy3GOGMjGpDNPzON/dbsog==',i:'RcWe4dK92/kWeZp0',c:'MZpePY9y0tqDMhvxZoe/wzxkFeEvUSQ7IZoT/HIuQXiHAVDeY+Wk02eyKbz2s0+RfqmGPMcF2QrPQkU8Ylqr7k+j0Ds57uvWfDl4XfQu6qk='};
@@ -486,7 +486,7 @@ function vOpt(opts,val){let v=nz(val).replace(/[.,;:]/g,' ').trim().replace(/[a-
  if(opts.includes('N')){const w=v.split(/[\s\-]+/),d=ORIW[w[0]+w[1]]||ORIW[w[0]];if(d)return d}// «sur este» → SE
  if(/^(si|vale|afirmativo)\b/.test(v)&&opts.includes('Sí'))return 'Sí';
  const O=opts.map(o=>[o,nz(o)]);let r=O.find(([o,n])=>n==v)||O.find(([o,n])=>cmp(n)==cmp(v));if(r)return r[0];
- const sn=t=>/^sin\b/.test(t);r=O.find(([o,n])=>sn(n)==sn(v)&&(n.startsWith(v)||v.startsWith(n)));if(r)return r[0];// «sí» no es «Sin…» ni al revés
+ const sn=t=>/^sin\b/.test(t);r=O.filter(([o,n])=>sn(n)==sn(v)&&v.startsWith(n)).sort((a,b)=>b[1].length-a[1].length)[0]||O.find(([o,n])=>sn(n)==sn(v)&&n.startsWith(v));if(r)return r[0];// la opción más larga que encaje: «doble bajo emisivo 4 16 4» → Doble bajo emisivo, no Doble// «sí» no es «Sin…» ni al revés
  const tv=v.split(/\s+/).map(w=>ORIW[w]?nz(ORIW[w]):w).filter(w=>w.length>1||/^[nseo\d]$/.test(w));let best=null,bs=0;O.forEach(([o,n])=>{const tn=n.split(/[\s,.\-]+/);const s=tv.reduce((t,w)=>t+(tn.includes(w)?1:w.length>3&&tn.some(x=>x.startsWith(w.slice(0,4)))?.9:0),0);if(s>bs){bs=s;best=o}});return best}
 const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
 function vDate(s){s=nz(txtNum(s));const d=new Date(),p=n=>String(n).padStart(2,'0');if(/\bhoy\b/.test(s))return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
